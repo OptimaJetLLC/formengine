@@ -4,6 +4,17 @@ All notable changes to FormEngine are documented here. For full, detailed releas
 
 - Latest release notes: https://formengine.io/documentation/release-notes
 
+## 12.2.0 - November 29, 2026
+
+Designer hotkeys for embedders, Monaco JSON autoformat, button-safe node slots (MtButton fixed), and dependency security updates.
+
+### Highlights
+
+- [Designer hotkeys](https://formengine.io/documentation/formengine-designer/features/designer-customization#designer-hotkeys): `hotkeys={false}` or per-action `bindings`. [IFormBuilder](https://formengine.io/documentation/api-reference/@react-form-builder/designer/interfaces/IFormBuilder) exposes `deleteSelected`, `cloneSelected`, `save`, `print`, `undo`, and `redo`.
+- Optional Monaco autoformat for Designer JSON editors (on open / value flush, and on paste / type).
+
+[Full release notes for 12.2.0](https://formengine.io/documentation/release-notes/12.2.0)
+
 ## 12.1.0 - November 24, 2026
 
 Publishes the full monorepo on GitHub with mixed MIT and FormEngine EULA licensing, and ships designer, a11y, and toolchain fixes.
