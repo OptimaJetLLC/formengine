@@ -1,66 +1,101 @@
 #!/usr/bin/env bash
 #
-# Simulate the GitHub Actions **fb producer** CI build and RC draft-release upload.
+# simulate-ci-rc-release.sh — local Earthly stand-in for `.github/workflows/ci.yml`
 #
-# Does NOT run formengine-tools deploy (npm publish, compose-mirrors, GitHub mirrors).
+# =============================================================================
+# USAGE GUIDE
+# =============================================================================
 #
-# Mirrors GHA RC release flow (orchestrated by `.github/workflows/ci.yml`):
-#   ci-bundle.yml              → earthly +prepare-rc-archives-from-pack (RC) or +npm-bundle (PR)
-#   ci-build-documentation.yml → earthly +prepare-documentation-sites-archives
-#   ci-publish-rc-release.yml  → earthly +validate-rc-archives, +npm-publish-rc-release (optional)
+# Purpose
+#   Run the same Earthly targets GitHub Actions runs for FormEngine CI, without
+#   pushing a PR. Does NOT run formengine-tools deploy (npm publish to the
+#   registry, compose-mirrors, or GitHub mirrors).
 #
-# Optional CI jobs (disabled by default; pass flags to enable):
-#   --checks           → earthly +npm-check-all
-#   --tests            → earthly +npm-test
-#   --e2e              → earthly +npm-e2e
-#   --apps-and-views   → earthly +npm-build-apps-and-views
+# Quick start
+#   cd <repo-root>
+#   cp .env.example .env          # once; fill FORMENGINE_* license secrets
+#   ./scripts/simulate-ci-rc-release.sh --help
+#   npm run simulate:ci-rc-release -- --pr --all --no-publish
 #
-# Usage:
-#   ./scripts/simulate-ci-rc-release.sh
-#   ./scripts/simulate-ci-rc-release.sh --publish
-#   ./scripts/simulate-ci-rc-release.sh --no-publish
-#   ./scripts/simulate-ci-rc-release.sh --all --publish
-#   ./scripts/simulate-ci-rc-release.sh --pr
-#   ./scripts/simulate-ci-rc-release.sh --dry-run
+# .env autoload
+#   On start, the script loads `<repo-root>/.env` if it exists (`set -a; source`).
+#   If `.env` is missing, it prints a warning with setup steps and continues
+#   using whatever is already in the process environment. Preflight still fails
+#   later if `--tests` / `--e2e` / `--all` need license secrets that are unset.
 #
-# -----------------------------------------------------------------------------
+# Mirror a normal pull-request gate (recommended before opening a PR)
+#   ./scripts/simulate-ci-rc-release.sh --pr --all --no-publish
+#   Jobs: checks, tests, e2e, apps-and-views, pack-only bundle, docs.
+#
+# Fast feedback (static checks + module/component + e2e/browser only)
+#   ./scripts/simulate-ci-rc-release.sh --checks --tests --e2e \
+#     --skip-bundle --skip-docs --skip-validate --no-publish
+#
+# RC release producer path (default when not using --pr)
+#   ./scripts/simulate-ci-rc-release.sh                  # pack+RC archives + docs + validate
+#   ./scripts/simulate-ci-rc-release.sh --all --publish  # + checks/tests/e2e/apps + draft upload
+#   ./scripts/simulate-ci-rc-release.sh --no-publish     # never upload, even on rc/*
+#   ./scripts/simulate-ci-rc-release.sh --dry-run        # print plan / check tooling only
+#
+# Flags
+#   --checks            earthly +npm-check-all              (Static checks)
+#   --tests             earthly +npm-test                   (Module and component tests)
+#   --e2e               earthly +npm-e2e                    (E2E and browser tests)
+#   --apps-and-views    earthly +npm-build-apps-and-views   (Build apps and views)
+#   --all               enable --checks --tests --e2e --apps-and-views
+#   --pr                PREPARE_RC_ARCHIVES=0 → pack-only bundle (non-RC PR path)
+#   --rc                PREPARE_RC_ARCHIVES=1 → RC archives (default)
+#   --publish           upload draft GitHub release (needs GH_TOKEN)
+#   --no-publish        never upload (overrides auto-publish on rc/*)
+#   --skip-bundle       skip bundle / archive prepare
+#   --skip-docs         skip documentation site archives
+#   --skip-validate     skip local archive validation
+#   --dry-run           resolve flags + preflight; do not run Earthly
+#   -h, --help          print this guide
+#
+# GHA job → Earthly target map (orchestrated by ci.yml)
+#   Static checks                 → +npm-check-all
+#   Module and component tests    → +npm-test
+#   E2E and browser tests         → +npm-e2e
+#   Build apps and view packages  → +npm-build-apps-and-views
+#   ci-bundle.yml                 → +prepare-rc-archives-from-pack (RC) or +npm-bundle (PR)
+#   ci-build-documentation.yml    → +prepare-documentation-sites-archives
+#   ci-publish-rc-release.yml     → validate + +npm-publish-rc-release (optional)
+#
 # Environment variables
-# -----------------------------------------------------------------------------
+#   Loaded from `.env` when present. Also accepted from the shell.
 #
-# Publish step (required on `rc/*` branches by default, or with `--publish`):
-#   GH_TOKEN
-#     GitHub API token with `contents: write`. `GITHUB_TOKEN` is accepted as an alias.
-#     Export explicitly, for example: `export GH_TOKEN="$(gh auth token)"`
+#   Tests / e2e (required with --tests, --e2e, or --all):
+#     FORMENGINE_TEST_LICENSE_KEY
+#     FORMENGINE_TEST_LICENSE_KEYS_JSON
+#     FORMENGINE_FORMS_WITH_VERSIONS_LICENSE_KEY   (optional)
+#     Passed to Earthly as `--secret NAME` (same as GHA).
 #
-#   GITHUB_REPOSITORY / GITHUB_SHA
-#     Used by the upload script inside the container. Pass to Earthly as REPO_SLUG and
-#     GITHUB_SHA build args (Earthly reserves the GITHUB_REPOSITORY arg name).
+#   Publish (required on rc/* by default, or with --publish):
+#     GH_TOKEN          contents:write token; GITHUB_TOKEN accepted as alias
+#                       example: export GH_TOKEN="$(gh auth token)"
+#     GITHUB_REPOSITORY / GITHUB_SHA
+#                       inferred from git/gh when unset; passed as REPO_SLUG /
+#                       GITHUB_SHA build args (Earthly reserves GITHUB_REPOSITORY)
 #
-# Optional:
-#   ARCHIVES_DIR
-#     Directory containing release archive files. Default: `.archives`
+#   Optional overrides:
+#     ARCHIVES_DIR          default `.archives`
+#     PREPARE_RC_ARCHIVES   `1` RC archives (default), `0` pack-only / --pr
+#     EARTHLY_BIN           default `earthly`
+#     EARTHLY_EXTRA_ARGS    appended to every earthly call
 #
-#   PREPARE_RC_ARCHIVES
-#     When `1` (default), runs `earthly --output +prepare-rc-archives-from-pack`
-#     (pack + RC archives exported to `.archives/`). When `0` (or `--pr`), runs
-#     `earthly +npm-bundle` with pack only - same as a non-RC PR.
+#   Set inside Earthly targets (normally no need to set locally):
+#     NODE_OPTIONS=--max-old-space-size=8192
+#     CI=true
+#     PLAYWRIGHT_DOCKER=1
+#     PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
 #
-#   EARTHLY_BIN
-#     Earthly executable name/path. Default: `earthly`
+# Prerequisites
+#   earthly, git, Docker (Earthly backend)
+#   node — when archive validation runs (default RC flow)
+#   gh   — optional; used to infer GITHUB_REPOSITORY
 #
-#   EARTHLY_EXTRA_ARGS
-#     Extra arguments appended to every earthly invocation (e.g. `--disable-remote-cache`).
-#
-# Set inside Earthly targets (normally no need to set locally):
-#   NODE_OPTIONS=--max-old-space-size=8192   (npm-bundle, archive prepare)
-#   CI=true                                   (npm-test, npm-e2e)
-#   PLAYWRIGHT_DOCKER=1                       (npm-e2e)
-#   PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 (npm-e2e)
-#
-# Prerequisites:
-#   earthly, git
-#   node - required when archive validation runs (default RC flow)
-#   gh - optional; used to infer GITHUB_REPOSITORY
+# =============================================================================
 #
 
 set -euo pipefail
@@ -71,6 +106,53 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+log() {
+  printf '==> %s\n' "$*"
+}
+
+warn() {
+  printf 'warning: %s\n' "$*" >&2
+}
+
+die() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+usage() {
+  sed -n '2,/^set -euo pipefail$/p' "$0" | sed '1d;$d' | sed 's/^# \{0,1\}//'
+}
+
+# Load `<repo-root>/.env` when present. Warn with setup details when missing.
+load_repo_dotenv() {
+  local env_file="${REPO_ROOT}/.env"
+  local example_file="${REPO_ROOT}/.env.example"
+
+  if [[ -f "${env_file}" ]]; then
+    log "Loading environment from ${env_file}"
+    set -a
+    # shellcheck disable=SC1090
+    source "${env_file}"
+    set +a
+    return 0
+  fi
+
+  warn "No ${env_file} found; continuing with the current process environment."
+  warn "Create one so --tests / --e2e / --all can pick up GHA license secrets automatically:"
+  warn "  cp .env.example .env"
+  warn "Then set at least:"
+  warn "  FORMENGINE_TEST_LICENSE_KEY"
+  warn "  FORMENGINE_TEST_LICENSE_KEYS_JSON"
+  warn "Optional:"
+  warn "  FORMENGINE_FORMS_WITH_VERSIONS_LICENSE_KEY"
+  if [[ -f "${example_file}" ]]; then
+    warn "Template: ${example_file}"
+  else
+    warn "Expected template missing: ${example_file}"
+  fi
+  warn "Already-exported shell variables are still used if set."
+}
 
 ARCHIVES_DIR="${ARCHIVES_DIR:-.archives}"
 export ARCHIVES_DIR
@@ -87,20 +169,8 @@ RUN_APPS_AND_VIEWS=false
 RUN_VALIDATE=true
 RUN_PUBLISH=false
 PUBLISH_EXPLICIT=false
+PREPARE_RC_ARCHIVES_EXPLICIT=false
 DRY_RUN=false
-
-log() {
-  printf '==> %s\n' "$*"
-}
-
-die() {
-  printf 'error: %s\n' "$*" >&2
-  exit 1
-}
-
-usage() {
-  sed -n '2,/^set -euo pipefail$/p' "$0" | sed '1d;$d' | sed 's/^# \{0,1\}//'
-}
 
 require_command() {
   command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1"
@@ -121,6 +191,9 @@ report_missing_requirements() {
       printf '    - %s\n' "${missing_env[@]}" >&2
       if [[ " ${missing_env[*]} " == *" GH_TOKEN "* ]]; then
         printf '  hint: export GH_TOKEN="$(gh auth token)" or set GITHUB_TOKEN\n' >&2
+      fi
+      if [[ " ${missing_env[*]} " == *" FORMENGINE_TEST_LICENSE_KEY "* || " ${missing_env[*]} " == *" FORMENGINE_TEST_LICENSE_KEYS_JSON "* ]]; then
+        printf '  hint: cp .env.example .env, fill FORMENGINE_* secrets, then re-run (script autoloads .env)\n' >&2
       fi
     fi
     exit 1
@@ -178,6 +251,15 @@ run_earthly() {
   "${EARTHLY_BIN}" --ci ${EARTHLY_EXTRA_ARGS} "$@"
 }
 
+# Match ci-tests.yml / ci-e2e.yml: pass license secrets from the environment.
+run_earthly_with_test_secrets() {
+  run_earthly \
+    --secret FORMENGINE_TEST_LICENSE_KEY \
+    --secret FORMENGINE_TEST_LICENSE_KEYS_JSON \
+    --secret FORMENGINE_FORMS_WITH_VERSIONS_LICENSE_KEY \
+    "$@"
+}
+
 infer_github_repository() {
   if [[ -n "${GITHUB_REPOSITORY:-}" ]]; then
     printf '%s' "${GITHUB_REPOSITORY}"
@@ -229,6 +311,15 @@ check_requirements() {
   if [[ "${RUN_VALIDATE}" == true && "${PREPARE_RC_ARCHIVES}" == 1 ]]; then
     if ! command -v node >/dev/null 2>&1; then
       MISSING_COMMANDS+=('node')
+    fi
+  fi
+
+  if [[ "${RUN_TESTS}" == true || "${RUN_E2E}" == true ]]; then
+    if [[ -z "${FORMENGINE_TEST_LICENSE_KEY:-}" ]]; then
+      MISSING_ENV+=('FORMENGINE_TEST_LICENSE_KEY')
+    fi
+    if [[ -z "${FORMENGINE_TEST_LICENSE_KEYS_JSON:-}" ]]; then
+      MISSING_ENV+=('FORMENGINE_TEST_LICENSE_KEYS_JSON')
     fi
   fi
 
@@ -352,10 +443,12 @@ while [[ $# -gt 0 ]]; do
       ;;
     --pr)
       PREPARE_RC_ARCHIVES=0
+      PREPARE_RC_ARCHIVES_EXPLICIT=true
       shift
       ;;
     --rc)
       PREPARE_RC_ARCHIVES=1
+      PREPARE_RC_ARCHIVES_EXPLICIT=true
       shift
       ;;
     -h|--help)
@@ -369,6 +462,22 @@ while [[ $# -gt 0 ]]; do
 done
 
 cd "${REPO_ROOT}"
+
+# Flags are parsed first so `--help` stays quiet. Remember CLI `--pr` / `--rc`
+# before sourcing `.env`, which must not override an explicit mode flag.
+prepare_rc_archives_from_cli="${PREPARE_RC_ARCHIVES}"
+
+load_repo_dotenv
+
+ARCHIVES_DIR="${ARCHIVES_DIR:-.archives}"
+export ARCHIVES_DIR
+EARTHLY_BIN="${EARTHLY_BIN:-earthly}"
+EARTHLY_EXTRA_ARGS="${EARTHLY_EXTRA_ARGS:-}"
+if [[ "${PREPARE_RC_ARCHIVES_EXPLICIT}" == true ]]; then
+  PREPARE_RC_ARCHIVES="${prepare_rc_archives_from_cli}"
+else
+  PREPARE_RC_ARCHIVES="${PREPARE_RC_ARCHIVES:-1}"
+fi
 
 if [[ "${PUBLISH_EXPLICIT}" == false ]]; then
   current_branch="$(git branch --show-current 2>/dev/null || true)"
@@ -391,12 +500,12 @@ fi
 
 if [[ "${RUN_TESTS}" == true ]]; then
   log "CI tests (earthly +npm-test)"
-  run_earthly +npm-test
+  run_earthly_with_test_secrets +npm-test
 fi
 
 if [[ "${RUN_E2E}" == true ]]; then
   log "CI e2e (earthly +npm-e2e)"
-  run_earthly +npm-e2e
+  run_earthly_with_test_secrets --output +npm-e2e
 fi
 
 if [[ "${RUN_BUNDLE}" == true ]]; then
