@@ -91,8 +91,9 @@ export interface FormBuilderProps extends Omit<FormViewerProps, 'view' | 'langua
   /**
    * Controls the FormBuilder global keyboard shortcuts.
    * Pass `false` to disable all built-in global hotkeys so the host can register its own
-   * and invoke actions through {@link IFormBuilder}. Pass an options object to remap or
-   * disable individual actions.
+   * and invoke actions through {@link IFormBuilder}. Also skips the Monaco code-editor
+   * Ctrl/Cmd+S script-save chord. Pass an options object to remap or disable individual
+   * global actions.
    */
   hotkeys?: DesignerHotkeysProp
 

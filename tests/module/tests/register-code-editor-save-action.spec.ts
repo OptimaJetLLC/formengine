@@ -13,7 +13,7 @@ describe('registerCodeEditorSaveAction', () => {
     const editor = createFakeEditor(model)
     const onSave = vi.fn()
 
-    registerCodeEditorSaveAction(editor as any, monaco, onSave, () => 'resolved')
+    registerCodeEditorSaveAction(editor as any, onSave, () => 'resolved')
 
     editor.triggerCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS)
 
@@ -26,7 +26,7 @@ describe('registerCodeEditorSaveAction', () => {
     const editor = createFakeEditor(model)
     const onSave = vi.fn()
 
-    registerCodeEditorSaveAction(editor as any, monaco, onSave)
+    registerCodeEditorSaveAction(editor as any, onSave)
     editor.triggerCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS)
 
     expect(onSave).toHaveBeenCalledExactlyOnceWith('full value')
@@ -42,9 +42,7 @@ describe('registerCodeEditorSaveAction', () => {
     const editor = createFakeEditor(model)
     const onSave = vi.fn()
 
-    registerCodeEditorSaveAction(editor as any, monaco, onSave, ed =>
-      extractEditableBody(ed.getValue(), beginContextLine, false, endContextLine)
-    )
+    registerCodeEditorSaveAction(editor as any, onSave, ed => extractEditableBody(ed.getValue(), beginContextLine, false, endContextLine))
 
     editor.triggerCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS)
 
@@ -59,7 +57,7 @@ describe('registerCodeEditorSaveAction', () => {
     const editor = createFakeEditor(model)
     const onSave = vi.fn()
 
-    const disposable = registerCodeEditorSaveAction(editor as any, monaco, onSave)
+    const disposable = registerCodeEditorSaveAction(editor as any, onSave)
     disposable.dispose()
     editor.triggerCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS)
 

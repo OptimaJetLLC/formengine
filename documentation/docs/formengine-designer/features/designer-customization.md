@@ -394,7 +394,9 @@ When you embed the designer inside a host application, those shortcuts can confl
 
 Use the [hotkeys](/api-reference/@react-form-builder/designer/interfaces/FormBuilderProps#hotkeys) prop to disable or
 remap them, and call the matching methods on [IFormBuilder](/api-reference/@react-form-builder/designer/interfaces/IFormBuilder)
-when the host owns the keyboard.
+when the host owns the keyboard. Passing `hotkeys={false}` also skips the Monaco code-editor Ctrl/Cmd+S script-save
+chord so the host can handle that key while focus is in the editor. Monaco’s built-in editing shortcuts (and constrained
+Ctrl/Cmd+A select-body) stay enabled.
 
 ### Disable all built-in hotkeys
 
