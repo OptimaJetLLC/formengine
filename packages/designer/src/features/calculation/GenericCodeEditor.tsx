@@ -3,7 +3,7 @@ import type {BaseCompilationResult, IFormData} from '@react-form-builder/core'
 import {useStore} from '@react-form-builder/core'
 import {action} from 'mobx'
 import type {ReactNode} from 'react'
-import {useCallback, useMemo, useRef, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {Button, ButtonGroup} from 'rsuite'
 import {CodeEditor} from '../components/CodeEditor/CodeEditor'
@@ -112,8 +112,10 @@ export const GenericCodeEditor = (props: GenericCodeEditorProps) => {
     setPreviousPropsSourceCode(propsSourceCode)
     setInitialValue(propsSourceCode)
     setSourceCode(propsSourceCode)
-    compileSourceRef.current = propsSourceCode
   }
+  useEffect(() => {
+    compileSourceRef.current = sourceCode
+  }, [sourceCode])
   const {formData} = useStore()
   const showTestingEditor = !props.compact
   const testFormData = props.initialTestData ?? formData.data
@@ -125,14 +127,10 @@ export const GenericCodeEditor = (props: GenericCodeEditorProps) => {
     [getSourceForSave]
   )
 
-  const handleSourceChange = useCallback((value: string) => {
-    compileSourceRef.current = value
-    setSourceCode(value)
-  }, [])
-
   const handleSaveValue = useCallback(
     (value: string) => {
       const valueToSave = resolveSourceForSave(value)
+      // Sync before test(): effect may not have flushed yet vs Monaco's value.
       compileSourceRef.current = valueToSave
       const testResult = validateBeforeSave?.(valueToSave) === 'skip-test' ? undefined : testingEditorRef.current.test?.()
       if (resolveGenericCodeEditorSave(valueToSave, {validateBeforeSave, testResult}) === 'abort') return
@@ -165,7 +163,7 @@ export const GenericCodeEditor = (props: GenericCodeEditorProps) => {
           language={props.language}
           autoformat={props.autoformat}
           onMount={props.onEditorMount}
-          onChange={handleSourceChange}
+          onChange={setSourceCode}
           onSave={handleSaveValue}
         />
         <div className={styles.toolbar}>
