@@ -35,7 +35,11 @@ export function useCodeEditorSaveHotkey(onSave: ((value: string) => void) | unde
     const editorInstance = editorRef.current
     if (!editorInstance) return
 
-    const disposable = registerCodeEditorSaveAction(editorInstance, value => onSaveRef.current?.(value), getSaveValueRef.current)
+    const disposable = registerCodeEditorSaveAction(
+      editorInstance,
+      value => onSaveRef.current?.(value),
+      ed => (getSaveValueRef.current ?? (e => e.getValue()))(ed)
+    )
     return () => disposable.dispose()
   }, [hotkeys, mountGeneration, onSave])
 

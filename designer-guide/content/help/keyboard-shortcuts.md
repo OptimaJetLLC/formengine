@@ -52,7 +52,8 @@ to storage.
 Close the code panel or click the canvas when you want
 <span class="fe-key-combo"><kbd>Ctrl</kbd>+<kbd>S</kbd></span> /
 <span class="fe-key-combo"><kbd>⌘</kbd>+<kbd>S</kbd></span> to save the form again. Host apps that pass
-`hotkeys={false}` also turn off this script-save chord so they can own the key.
+`hotkeys={false}` also turn off this script-save chord so they can own the key. Remapping only the form Save shortcut
+does not turn off script save in the code editor.
 
 ## Tips
 

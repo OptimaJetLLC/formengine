@@ -43,6 +43,8 @@ export type DesignerHotkeysOptions = {
 /**
  * Controls the FormBuilder global keyboard shortcuts.
  * Pass `false` to disable all built-in global hotkeys so the host can register its own.
- * `false` also skips the Monaco code-editor Ctrl/Cmd+S script-save chord.
+ * Only `false` also skips the Monaco code-editor Ctrl/Cmd+S script-save chord (script only,
+ * not form persistence). Remapping or disabling form `save` in {@link DesignerHotkeysOptions.bindings}
+ * does not turn that editor chord off.
  */
 export type DesignerHotkeysProp = false | DesignerHotkeysOptions
