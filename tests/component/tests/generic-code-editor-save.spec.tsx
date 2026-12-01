@@ -185,9 +185,7 @@ describe('GenericCodeEditor save behavior', () => {
     const onCompile = vi.fn((src: string) =>
       src === 'from-editor' ? CalculableResult.error([new Error('editor broken')]) : CalculableResult.success('ok')
     )
-    render(
-      <GenericCodeEditor source="Hello" onSave={onSave} onClose={vi.fn()} onCompile={onCompile} compact={false} />
-    )
+    render(<GenericCodeEditor source="Hello" onSave={onSave} onClose={vi.fn()} onCompile={onCompile} compact={false} />)
 
     fireEvent.click(screen.getByTestId('mock-code-editor-save'))
 
