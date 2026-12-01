@@ -180,6 +180,21 @@ describe('GenericCodeEditor save behavior', () => {
     expect(onSave).toHaveBeenCalledExactlyOnceWith('from-editor')
   })
 
+  it('validates the editor-supplied value on save, not stale source state', () => {
+    const onSave = vi.fn()
+    const onCompile = vi.fn((src: string) =>
+      src === 'from-editor' ? CalculableResult.error([new Error('editor broken')]) : CalculableResult.success('ok')
+    )
+    render(
+      <GenericCodeEditor source="Hello" onSave={onSave} onClose={vi.fn()} onCompile={onCompile} compact={false} />
+    )
+
+    fireEvent.click(screen.getByTestId('mock-code-editor-save'))
+
+    expect(onCompile).toHaveBeenCalledWith('from-editor', expect.anything())
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
   it('applies getSourceForSave to the editor-supplied value on CodeEditor onSave', () => {
     const onSave = vi.fn()
     const getSourceForSave = vi.fn((fallback: string) => `wrapped:${fallback}`)

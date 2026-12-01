@@ -134,8 +134,12 @@ export const CodeActionEditor = ({codeAction, onSave}: CodeActionEditorProps) =>
 
   const compile = useCallback(
     (source: string): CalculableResult => {
-      AsyncFunction(source)
-      return CalculableResult.success(t('testingEditor.compilationOk'))
+      try {
+        AsyncFunction(source)
+        return CalculableResult.success(t('testingEditor.compilationOk'))
+      } catch (e) {
+        return CalculableResult.error([e as Error])
+      }
     },
     [t]
   )

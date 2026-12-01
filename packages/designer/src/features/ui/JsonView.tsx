@@ -37,11 +37,21 @@ const RawJsonView = () => {
     [initialValue, schema]
   )
 
+  const handleSave = useCallback(
+    (value: string) => {
+      sourceRef.current = value
+      builderStore.viewer.applyStringForm(value)
+    },
+    [builderStore]
+  )
+
   useEffect(() => {
     return () => builderStore.parseForm(sourceRef.current)
   }, [builderStore])
 
-  return <CodeEditor language="json" initialValue={initialValue} onChange={onSetSource} onMount={handleMount} autoformat />
+  return (
+    <CodeEditor language="json" initialValue={initialValue} onChange={onSetSource} onSave={handleSave} onMount={handleMount} autoformat />
+  )
 }
 
 export const JsonView = namedObserver('JsonView', RawJsonView)

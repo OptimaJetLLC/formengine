@@ -106,12 +106,14 @@ export const GenericCodeEditor = (props: GenericCodeEditorProps) => {
   const [sourceCode, setSourceCode] = useState(propsSourceCode)
   const [initialValue, setInitialValue] = useState(propsSourceCode)
   const [previousPropsSourceCode, setPreviousPropsSourceCode] = useState(propsSourceCode)
+  const testingEditorRef = useRef<TestingEditorRef>({})
+  const compileSourceRef = useRef(sourceCode)
   if (previousPropsSourceCode !== propsSourceCode) {
     setPreviousPropsSourceCode(propsSourceCode)
     setInitialValue(propsSourceCode)
     setSourceCode(propsSourceCode)
+    compileSourceRef.current = propsSourceCode
   }
-  const testingEditorRef = useRef<TestingEditorRef>({})
   const {formData} = useStore()
   const showTestingEditor = !props.compact
   const testFormData = props.initialTestData ?? formData.data
@@ -123,9 +125,15 @@ export const GenericCodeEditor = (props: GenericCodeEditorProps) => {
     [getSourceForSave]
   )
 
+  const handleSourceChange = useCallback((value: string) => {
+    compileSourceRef.current = value
+    setSourceCode(value)
+  }, [])
+
   const handleSaveValue = useCallback(
     (value: string) => {
       const valueToSave = resolveSourceForSave(value)
+      compileSourceRef.current = valueToSave
       const testResult = validateBeforeSave?.(valueToSave) === 'skip-test' ? undefined : testingEditorRef.current.test?.()
       if (resolveGenericCodeEditorSave(valueToSave, {validateBeforeSave, testResult}) === 'abort') return
 
@@ -139,8 +147,8 @@ export const GenericCodeEditor = (props: GenericCodeEditorProps) => {
   const handleSave = useCallback(() => handleSaveValue(sourceCode), [handleSaveValue, sourceCode])
 
   const testingFunction = useCallback(
-    (formData: IFormData) => onCompile(resolveSourceForSave(sourceCode), formData),
-    [onCompile, resolveSourceForSave, sourceCode]
+    (formData: IFormData) => onCompile(resolveSourceForSave(compileSourceRef.current), formData),
+    [onCompile, resolveSourceForSave]
   )
 
   const handleClose = useCallback(() => props.onClose(), [props])
@@ -157,7 +165,7 @@ export const GenericCodeEditor = (props: GenericCodeEditorProps) => {
           language={props.language}
           autoformat={props.autoformat}
           onMount={props.onEditorMount}
-          onChange={setSourceCode}
+          onChange={handleSourceChange}
           onSave={handleSaveValue}
         />
         <div className={styles.toolbar}>
