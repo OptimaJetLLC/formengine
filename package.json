@@ -77,7 +77,7 @@
   ],
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
-    "@eslint-react/eslint-plugin": "5.30.5",
+    "@eslint-react/eslint-plugin": "5.30.6",
     "@eslint/js": "10.0.1",
     "@microsoft/api-extractor": "^7.59.4",
     "@react-form-builder/cli-lib": "*",
