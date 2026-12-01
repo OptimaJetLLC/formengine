@@ -110,7 +110,11 @@ describe('Code editor Ctrl/Cmd+S save with real Monaco', () => {
     await focusMonacoEditor(monacoEditor!)
     await userEvent.keyboard('{ControlOrMeta>}s{/ControlOrMeta}')
 
-    await new Promise(resolve => setTimeout(resolve, 250))
+    await expect(
+      waitFor(() => {
+        expect(onSave).toHaveBeenCalled()
+      }, {timeout: 500})
+    ).rejects.toThrow()
     expect(onSave).not.toHaveBeenCalled()
   })
 })
