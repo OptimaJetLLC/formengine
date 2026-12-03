@@ -1,5 +1,5 @@
 import {rsTab} from '@react-form-builder/components-rsuite'
-import {ComponentStore, checkSlotCondition} from '@react-form-builder/core'
+import {ComponentStore, checkSlotCondition, Model} from '@react-form-builder/core'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
 function createPaneChild(slotCondition?: string) {
@@ -19,6 +19,8 @@ function disallowStringCompilation() {
 }
 
 describe('tab slot conditions', () => {
+  const {meta, model} = rsTab.build()
+
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
@@ -31,29 +33,29 @@ describe('tab slot conditions', () => {
     const child = createPaneChild(condition)
     disallowStringCompilation()
 
-    expect(checkSlotCondition(child, {activeKey})).toBe(true)
-    expect(checkSlotCondition(child, {activeKey: 'Other tab'})).toBe(false)
+    expect(checkSlotCondition(child, {activeKey}, model)).toBe(true)
+    expect(checkSlotCondition(child, {activeKey: 'Other tab'}, model)).toBe(false)
   })
 
   it.each(['', `Both "quotes" and 'apostrophes' with a \\ backslash`])(
     'generates a tab condition that works without compilation for key %j',
     activeKey => {
-      const pane = rsTab.build().meta.properties.find(property => property.key === 'pane')
+      const pane = meta.properties.find(property => property.key === 'pane')
       const condition = pane?.slotConditionBuilder?.({activeKey: {value: activeKey}})
       const child = createPaneChild(condition)
       disallowStringCompilation()
 
       expect(condition).toBeDefined()
-      expect(checkSlotCondition(child, {activeKey})).toBe(true)
-      expect(checkSlotCondition(child, {activeKey: 'Other tab'})).toBe(false)
+      expect(checkSlotCondition(child, {activeKey}, model)).toBe(true)
+      expect(checkSlotCondition(child, {activeKey: 'Other tab'}, model)).toBe(false)
     }
   )
 
   it('evaluates a custom condition containing a tab comparison when compilation is allowed', () => {
     const child = createPaneChild('return parentProps.activeKey === "Item1" || parentProps.showPane')
 
-    expect(checkSlotCondition(child, {activeKey: 'Item2', showPane: true})).toBe(true)
-    expect(checkSlotCondition(child, {activeKey: 'Item2', showPane: false})).toBe(false)
+    expect(checkSlotCondition(child, {activeKey: 'Item2', showPane: true}, model)).toBe(true)
+    expect(checkSlotCondition(child, {activeKey: 'Item2', showPane: false}, model)).toBe(false)
   })
 
   it('hides a child when CSP blocks its custom condition', () => {
@@ -62,8 +64,22 @@ describe('tab slot conditions', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     disallowStringCompilation()
 
-    expect(checkSlotCondition(child, {showPane: true})).toBe(false)
-    expect(checkSlotCondition(sibling, {})).toBe(true)
+    expect(checkSlotCondition(child, {showPane: true}, model)).toBe(false)
+    expect(checkSlotCondition(sibling, {}, model)).toBe(true)
     expect(warn).toHaveBeenCalledWith(expect.any(EvalError))
+  })
+
+  it('only resolves a tab condition on the pane slot of an RsTab parent', () => {
+    const otherParent = new Model(() => null)
+    const child = createPaneChild("return parentProps.activeKey === 'Scoped pane'")
+    const props = {activeKey: 'Scoped pane'}
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    disallowStringCompilation()
+
+    expect(checkSlotCondition(child, props, model)).toBe(true)
+    expect(checkSlotCondition(child, props, otherParent)).toBe(false)
+    child.slot = 'children'
+    expect(checkSlotCondition(child, props, model)).toBe(false)
+    expect(warn).toHaveBeenCalledTimes(2)
   })
 })

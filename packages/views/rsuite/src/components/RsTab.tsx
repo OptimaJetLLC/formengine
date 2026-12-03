@@ -83,6 +83,58 @@ const RsTab = ({pane, onSelect, showNavigation, items, className, ...props}: RsT
   )
 }
 
+const activeKeyConditionPrefix = 'return parentProps.activeKey === '
+const legacyStringLiteral = /^'((?:[^'\\\r\n]|\\(?:\r\n|.))*)'$/su
+const legacyStringEscape = /\\(\r\n|x[\da-fA-F]{2}|u(?:[\da-fA-F]{4}|\{[\da-fA-F]+\})|[0-3][0-7]{0,2}|[4-7][0-7]?|.)/gsu
+const legacyEscapes: Readonly<Record<string, string>> = {
+  b: '\b',
+  f: '\f',
+  n: '\n',
+  r: '\r',
+  t: '\t',
+  v: '\v',
+  '\r\n': '',
+  '\r': '',
+  '\n': '',
+  '\u2028': '',
+  '\u2029': '',
+}
+
+function decodeLegacyEscape(_match: string, escape: string): string {
+  const first = escape[0]
+  if (first === 'x' || first === 'u') {
+    if (escape.length === 1) throw new SyntaxError('Invalid escape sequence in slot condition')
+    const digits = escape.startsWith('u{') ? escape.slice(2, -1) : escape.slice(1)
+    return String.fromCodePoint(Number.parseInt(digits, 16))
+  }
+  if (first >= '0' && first <= '7') return String.fromCharCode(Number.parseInt(escape, 8))
+  return legacyEscapes[escape] ?? escape
+}
+
+function getActiveKey(source: string): string | undefined {
+  if (!source.startsWith(activeKeyConditionPrefix)) return undefined
+
+  const literal = source.slice(activeKeyConditionPrefix.length)
+  try {
+    if (literal.startsWith('"')) {
+      const key: unknown = JSON.parse(literal)
+      return typeof key === 'string' ? key : undefined
+    }
+
+    // Older RsTab forms store a single-quoted JavaScript string literal.
+    return legacyStringLiteral.exec(literal)?.[1].replace(legacyStringEscape, decodeLegacyEscape)
+  } catch {
+    return undefined
+  }
+}
+
+function resolveTabSlotCondition(source: string) {
+  const activeKey = getActiveKey(source)
+  if (activeKey === undefined) return undefined
+
+  return (parentProps: Record<string, unknown>) => parentProps.activeKey === activeKey
+}
+
 export const rsTab = define(RsTab, 'RsTab')
   .name('Tab')
   .category(structureCategory)
@@ -91,8 +143,7 @@ export const rsTab = define(RsTab, 'RsTab')
     items: array.localize.default(toLabeledValues(['Item1', 'Item2', 'Item3'])),
     showNavigation: boolean.default(true),
     pane: node
-      .withSlotConditionBuilder(
-        props => `return parentProps.activeKey === ${JSON.stringify(String(props.activeKey?.value ?? props.activeKey))}`
-      )
+      .withSlotConditionBuilder(props => activeKeyConditionPrefix + JSON.stringify(String(props.activeKey?.value ?? props.activeKey)))
+      .withSlotConditionResolver(resolveTabSlotCondition)
       .calculable(false),
   })

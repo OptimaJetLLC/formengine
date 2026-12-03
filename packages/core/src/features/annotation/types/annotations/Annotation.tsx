@@ -107,6 +107,12 @@ export class Annotation {
   readonly slotConditionBuilder?: (props: any) => string
 
   /**
+   * Resolves a saved condition for this slot to a predicate, or returns undefined to use the default evaluator.
+   * @param source the saved slot condition.
+   */
+  readonly slotConditionResolver?: (source: string) => ((parentProps: Record<string, unknown>) => boolean) | undefined
+
+  /**
    *  The component property binding type.
    */
   readonly bindingType?: ComponentPropertyBindType
