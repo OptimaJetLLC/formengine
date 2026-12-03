@@ -91,6 +91,8 @@ export const rsTab = define(RsTab, 'RsTab')
     items: array.localize.default(toLabeledValues(['Item1', 'Item2', 'Item3'])),
     showNavigation: boolean.default(true),
     pane: node
-      .withSlotConditionBuilder(props => `return parentProps.activeKey === '${props.activeKey?.value ?? props.activeKey}'`)
+      .withSlotConditionBuilder(
+        props => `return parentProps.activeKey === ${JSON.stringify(String(props.activeKey?.value ?? props.activeKey))}`
+      )
       .calculable(false),
   })
