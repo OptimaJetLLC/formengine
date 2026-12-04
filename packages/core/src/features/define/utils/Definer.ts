@@ -449,6 +449,9 @@ export class Definer<T extends object> {
     }
 
     const dateProperties = propAns.filter(annotation => annotation.type === 'date').map(annotation => annotation.key)
+    const slotConditionResolvers = new Map(
+      propAns.flatMap(({key, slotConditionResolver}) => (slotConditionResolver ? [[key, slotConditionResolver] as const] : []))
+    )
 
     const model = new Model(
       this.data.component,
@@ -466,7 +469,8 @@ export class Definer<T extends object> {
       valuedAn?.uncontrolledValue,
       disabledAn?.key,
       valuedAn?.dataBindingType,
-      features
+      features,
+      slotConditionResolvers
     ).withDateProperties(dateProperties)
 
     const insertRestriction = model.isFeatureEnabled(cfSingleton)
