@@ -51,11 +51,20 @@ describe('tab slot conditions', () => {
     }
   )
 
-  it('evaluates a custom condition containing a tab comparison when compilation is allowed', () => {
+  it('rejects conditions outside the RsTab pane format even when compilation is allowed', () => {
     const child = createPaneChild('return parentProps.activeKey === "Item1" || parentProps.showPane')
 
-    expect(checkSlotCondition(child, {activeKey: 'Item2', showPane: true}, model)).toBe(true)
-    expect(checkSlotCondition(child, {activeKey: 'Item2', showPane: false}, model)).toBe(false)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    expect(checkSlotCondition(child, {activeKey: 'Item2', showPane: true}, model)).toBe(false)
+    expect(warn).toHaveBeenCalledWith('Invalid RsTab pane slot condition')
+    expect(checkSlotCondition(child, {activeKey: 'Item2', showPane: true})).toBe(true)
+  })
+
+  it('propagates syntax errors in custom conditions', () => {
+    const child = createPaneChild('return parentProps.')
+
+    expect(() => checkSlotCondition(child, {})).toThrow(SyntaxError)
   })
 
   it('hides a child when CSP blocks its custom condition', () => {
@@ -64,7 +73,7 @@ describe('tab slot conditions', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     disallowStringCompilation()
 
-    expect(checkSlotCondition(child, {showPane: true}, model)).toBe(false)
+    expect(checkSlotCondition(child, {showPane: true})).toBe(false)
     expect(checkSlotCondition(sibling, {}, model)).toBe(true)
     expect(warn).toHaveBeenCalledWith(expect.any(EvalError))
   })

@@ -128,11 +128,13 @@ function getActiveKey(source: string): string | undefined {
   }
 }
 
-function resolveTabSlotCondition(source: string) {
+function resolveTabSlotCondition(source: string, parentProps: Record<string, unknown>): boolean {
   const activeKey = getActiveKey(source)
-  if (activeKey === undefined) return undefined
-
-  return (parentProps: Record<string, unknown>) => parentProps.activeKey === activeKey
+  if (activeKey === undefined) {
+    console.warn('Invalid RsTab pane slot condition')
+    return false
+  }
+  return parentProps.activeKey === activeKey
 }
 
 export const rsTab = define(RsTab, 'RsTab')

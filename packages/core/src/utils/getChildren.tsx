@@ -16,13 +16,19 @@ function getSlot(componentStore: ComponentStore) {
   return componentStore.slot || defaultContainerKey
 }
 
-function getOrCreateFn(source: string): SlotConditionFn {
+function getOrCreateFn(source: string): SlotConditionFn | undefined {
   const fn = fnCache.get(source)
   if (fn) return fn
 
-  const result = new Function('parentProps', source) as SlotConditionFn
-  fnCache.set(source, result)
-  return result
+  try {
+    const result = new Function('parentProps', source) as SlotConditionFn
+    fnCache.set(source, result)
+    return result
+  } catch (e) {
+    if (!(e instanceof EvalError)) throw e
+    console.warn(e)
+    return undefined
+  }
 }
 
 /**
@@ -36,10 +42,10 @@ export function checkSlotCondition(childStore: ComponentStore, parentProps: any,
   const fnSource = childStore.slotCondition?.trim()
   // it's OK - no condition to bind
   if (!fnSource) return true
+  const resolver = parentModel?.slotConditionResolvers?.get(getSlot(childStore))
+  const condition = resolver ? undefined : getOrCreateFn(fnSource)
   try {
-    const resolver = parentModel?.slotConditionResolvers?.get(getSlot(childStore))
-    const condition = resolver?.(fnSource) ?? getOrCreateFn(fnSource)
-    return condition(parentProps)
+    return resolver ? resolver(fnSource, parentProps) : (condition?.(parentProps) ?? false)
   } catch (e) {
     console.warn(e)
     return false

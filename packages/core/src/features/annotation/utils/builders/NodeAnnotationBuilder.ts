@@ -45,7 +45,7 @@ export class NodeAnnotationBuilder<T> extends AnnotationBuilder<T> {
 
   /**
    * Registers a resolver for saved conditions on this slot.
-   * @param slotConditionResolver the resolver that returns a predicate, or undefined to use the default evaluator.
+   * @param slotConditionResolver the resolver that evaluates the saved condition with the current parent properties.
    * @returns the instance of the metadata property builder.
    */
   withSlotConditionResolver(slotConditionResolver: NonNullable<Annotation['slotConditionResolver']>): this {

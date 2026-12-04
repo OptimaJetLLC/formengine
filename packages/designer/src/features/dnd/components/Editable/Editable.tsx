@@ -61,24 +61,16 @@ export function getBuilderChildren(builderStore: BuilderStore, componentData: Co
   availableSlots.push(...templateSlots)
 
   const isSlotConditionSatisfied = (child: ComponentData) => checkSlotCondition(child.store, componentProps, componentData.model)
-  const closedSlots = visualChildren.filter(isSlotConditionSatisfied).map(child => getSlot(child.store))
-  const openSlots = availableSlots.filter(an => !closedSlots.includes(an.key))
-
-  const groups = groupBy(visualChildren, value => getSlot(value.store))
+  const groups = groupBy(visualChildren.filter(isSlotConditionSatisfied), value => getSlot(value.store))
+  const openSlots = availableSlots.filter(an => !Object.hasOwn(groups, an.key))
 
   for (const [key, children] of Object.entries(groups)) {
-    const filteredChildren = children.filter(isSlotConditionSatisfied)
-
-    if (filteredChildren.length) {
-      currentProps[key] =
-        componentData.model.propsBindingTypes[key] === 'array' ? (
-          filteredChildren
-            .map<[string, ComponentData[]]>(item => [item.id, [item]])
-            .map(([id, data]) => <ComponentTree key={id} data={data} />)
-        ) : (
-          <ComponentTree data={filteredChildren} />
-        )
-    }
+    currentProps[key] =
+      componentData.model.propsBindingTypes[key] === 'array' ? (
+        children.map<[string, ComponentData[]]>(item => [item.id, [item]]).map(([id, data]) => <ComponentTree key={id} data={data} />)
+      ) : (
+        <ComponentTree data={children} />
+      )
   }
 
   openSlots.forEach(container => {

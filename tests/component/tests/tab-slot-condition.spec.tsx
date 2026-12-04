@@ -8,7 +8,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest'
 const ConditionalContainer = ({children}: PropsWithChildren) => <div>{children}</div>
 
 const conditionalContainer = define(ConditionalContainer, 'ConditionalContainer')
-  .props({children: node.withSlotConditionResolver(source => (source === 'return true' ? () => true : undefined))})
+  .props({children: node.withSlotConditionResolver(source => source === 'return true')})
   .build()
 
 const components = [conditionalContainer, rsTab.build(), rsLabel.build()]
