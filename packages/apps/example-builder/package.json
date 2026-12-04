@@ -12,7 +12,7 @@
     "email": "support@optimajet.com"
   },
   "scripts": {
-    "start": "vite --open \"/?form=empty\" --host",
+    "start": "vite --open --host",
     "dev": "vite --host"
   },
   "dependencies": {
