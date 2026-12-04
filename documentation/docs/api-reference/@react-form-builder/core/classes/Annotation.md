@@ -178,6 +178,32 @@ the properties of the component, which are available only inside Form Builder De
 
 ***
 
+### slotConditionResolver?
+
+> `readonly` `optional` **slotConditionResolver?**: (`source`, `parentProps`) => `boolean`
+
+Evaluates the saved condition for this slot.
+
+#### Parameters
+
+##### source
+
+`string`
+
+the saved slot condition.
+
+##### parentProps
+
+`Record`\<`string`, `unknown`\>
+
+the current parent component properties.
+
+#### Returns
+
+`boolean`
+
+***
+
 ### type?
 
 > `readonly` `optional` **type?**: keyof SchemaTypeMap

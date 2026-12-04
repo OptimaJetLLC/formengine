@@ -1,6 +1,6 @@
 # Function: checkSlotCondition()
 
-> **checkSlotCondition**(`childStore`, `parentProps`): `boolean`
+> **checkSlotCondition**(`childStore`, `parentProps`, `parentModel?`): `boolean`
 
 Performs the function of checking if the child component can be bound. **Internal use only.**
 
@@ -17,6 +17,12 @@ the child component settings.
 `any`
 
 the parent component properties.
+
+### parentModel?
+
+[`Model`](../classes/Model.md)\<`any`\>
+
+the parent component model containing the slot resolvers.
 
 ## Returns
 
