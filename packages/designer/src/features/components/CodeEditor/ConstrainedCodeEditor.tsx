@@ -6,6 +6,7 @@ import {buildConstrainedDocument, extractEditableBody, resolveNextConstrainedDoc
 import {MonacoCodeEditor} from './MonacoCodeEditor'
 import type {ConstrainedMonacoEditorModel} from './setupConstrainedMonaco'
 import {setupConstrainedMonaco, withSuppressedConstrainedValidation} from './setupConstrainedMonaco'
+import {useCodeEditorSaveHotkey} from './useCodeEditorSaveHotkey'
 
 type ConstrainedContext = {
   beginContextLine?: string
@@ -43,7 +44,7 @@ const applyConstrainedEditorValue = (
  * @returns the React element.
  */
 export const ConstrainedCodeEditor = (props: CodeEditorProps) => {
-  const {initialValue, onChange, onMount} = props
+  const {initialValue, onChange, onMount, onSave} = props
   const context = useMemo(
     () => ({
       beginContextLine: props.beginContextLine,
@@ -52,6 +53,16 @@ export const ConstrainedCodeEditor = (props: CodeEditorProps) => {
     }),
     [props.beginContextLine, props.canEditBeginContextLine, props.endContextLine]
   )
+  const contextRef = useRef(context)
+
+  useEffect(() => {
+    contextRef.current = context
+  }, [context])
+
+  const bindSaveHotkey = useCodeEditorSaveHotkey(onSave, e => {
+    const {beginContextLine, canEditBeginContextLine, endContextLine} = contextRef.current
+    return extractEditableBody(e.getValue(), beginContextLine, canEditBeginContextLine, endContextLine)
+  })
 
   const documentValue = useMemo(
     () => buildConstrainedDocument(initialValue, context.beginContextLine, context.canEditBeginContextLine, context.endContextLine),
@@ -93,9 +104,10 @@ export const ConstrainedCodeEditor = (props: CodeEditorProps) => {
       onMount?.(editor, monaco)
       editorRef.current = editor
       constrainedModelRef.current = setupConstrainedMonaco(editor, monaco, context, onChange)
+      bindSaveHotkey(editor)
       appliedSourceRef.current = {initialValue, context}
     },
-    [context, initialValue, onChange, onMount]
+    [bindSaveHotkey, context, initialValue, onChange, onMount]
   )
 
   const options = useMemo(
