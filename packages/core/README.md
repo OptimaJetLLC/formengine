@@ -3,7 +3,7 @@
 [![Formengine](https://formengine.io/repository-images/Formengine_bigpicture_2.png?utm_source=npmjs&utm_medium=banner-top&utm_campaign=readme)](https://formengine.io/documentation/?utm_source=npmjs&utm_medium=banner-top&utm_campaign=readme#quick-start)
 <!-- ==================== FORMENGINE CORE BADGES ==================== -->
 [![Stars](https://img.shields.io/github/stars/OptimaJetLLC/formengine?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OptimaJetLLC/formengine/stargazers)
-[![License MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE.md)
+[![License MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/OptimaJetLLC/formengine?style=for-the-badge&logo=git&logoColor=white&branch=master)](https://github.com/OptimaJetLLC/formengine/commits/master)
 [![Closed Issues](https://img.shields.io/github/issues-closed/OptimaJetLLC/formengine?style=for-the-badge&logo=github&logoColor=white&color=green)](https://github.com/OptimaJetLLC/formengine/issues?q=is%3Aissue+is%3Aclosed)
 [![Release date](https://img.shields.io/github/release-date/OptimaJetLLC/formengine?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OptimaJetLLC/formengine/releases)
@@ -228,6 +228,13 @@ npm install @react-form-builder/core @react-form-builder/components-rsuite
 - [FAQ](https://formengine.io/documentation/category/faq?utm_source=nmpjs&utm_medium=article&utm_campaign=readme)
 - [Guides](https://formengine.io/documentation/category/guides?utm_source=nmpjs&utm_medium=article&utm_campaign=readme)
 
+### For AI coding agents
+
+Start with the [documentation index](https://formengine.io/documentation/llms.txt). Use the
+[full Markdown reference](https://formengine.io/documentation/llms-full.txt) for guides and API details.
+
+FormEngine Core renders JSON forms in React under the [MIT license](LICENSE).
+
 ## 🗄️ Repository structure
 
 - **Community:** FormEngine Core source code and examples (MIT).
@@ -331,7 +338,7 @@ npm install @react-form-builder/core @react-form-builder/components-rsuite
 #### Formengine Core - You’re not alone. Forms shouldn’t be this hard!
 
 [![Documentation](https://img.shields.io/badge/Documentation-Install-4286F4?style=for-the-badge&logo=read-the-docs&logoColor=white)](https://formengine.io/documentation/#quick-start?utm_source=npmjs&utm_medium=article-badge&utm_campaign=readme#quick-start)
-[![LLMs.txt](https://img.shields.io/badge/_LLMs.txt-FF69B4?style=for-the-badge)](https://formengine.io/llms?utm_source=npmjs&utm_medium=article-badge&utm_campaign=readme)
+[![LLMs.txt](https://img.shields.io/badge/_LLMs.txt-FF69B4?style=for-the-badge)](https://formengine.io/documentation/llms.txt)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://hk.linkedin.com/company/optimajet?utm_source=npmjs&utm_medium=article-badge&utm_campaign=readme)
 [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@optimajet?utm_source=npmjs&utm_medium=article-badge&utm_campaign=readme)
 [![dev.to](https://img.shields.io/badge/dev.to-0A0A0A?style=for-the-badge&logo=dev.to&logoColor=white)](https://dev.to/optimajet?utm_source=npmjs&utm_medium=article-badge&utm_campaign=readme)

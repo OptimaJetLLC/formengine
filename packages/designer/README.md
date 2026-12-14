@@ -14,6 +14,16 @@
 - [FAQ](https://formengine.io/documentation/category/faq?utm_source=npmjs&utm_medium=article&utm_campaign=readme)
 - [Guides](https://formengine.io/documentation/category/guides?utm_source=npmjs&utm_medium=article&utm_campaign=readme)
 
+### For AI coding agents
+
+Start with the [documentation index](https://formengine.io/documentation/llms.txt). Use the
+[full Markdown reference](https://formengine.io/documentation/llms-full.txt) for guides and API details.
+
+FormEngine Designer is a commercial visual editor with free non-production evaluation under the
+[FormEngine EULA](https://formengine.io/eula/). To obtain a license key, contact [sales@optimajet.com](mailto:sales@optimajet.com).
+Set the `licenseKey` prop on `FormBuilder` as shown in the
+[license key guide](https://formengine.io/documentation/formengine-designer/license-key/).
+
 ### 📦 FormEngine Core Installation — MIT.
 
 **Install the core package and RSuite free form components:**
