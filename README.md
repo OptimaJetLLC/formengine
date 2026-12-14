@@ -1,4 +1,4 @@
-[![FormEngine](https://formengine.io/repository-images/hero-1.jpg)](https://formengine.io/documentation/?utm_source=github&utm_medium=banner-top&utm_campaign=readme#quick-start)
+[![FormEngine](https://formengine.io/repository-images/hero-1.jpg)](https://formengine.io/documentation/formengine-core/installation/?utm_source=github&utm_medium=banner-top&utm_campaign=readme#quick-start)
 <!-- ==================== FORMENGINE CORE BADGES ==================== -->
 [![License MIT / EULA](https://img.shields.io/badge/License-MIT%20%2F%20EULA-green?style=for-the-badge&logo=github&logoColor=white&color=4286F4)](LICENSE.md)
 [![Closed Issues](https://img.shields.io/github/issues-closed/OptimaJetLLC/formengine?style=for-the-badge&logo=github&logoColor=white&color=4286F4)](https://github.com/OptimaJetLLC/formengine/issues?q=is%3Aissue+is%3Aclosed)
@@ -6,24 +6,24 @@
 [![Total Downloads](https://img.shields.io/npm/dt/@react-form-builder/core?style=for-the-badge&logo=npm&color=4286F4)](https://www.npmjs.com/package/@react-form-builder/core)
 <!-- ================================================================ -->
 
-# Lightweight React JSON Schema form builder library for MUI, Shadcn, RSuite, Mantine, Tailwind, Bootstrap
+# Lightweight React form builder for JSON form definitions with Material UI, React Suite, and Mantine
 
-## Supported Themes
+## Available component kits
 
 - [**MUI**](https://formengine.io/react-form-components-library/mui/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=mui)
-- [**shadcn/ui**](https://formengine.io/react-form-components-library/shadcn-ui/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=shadcn)
 - [**React Suite**](https://formengine.io/react-form-components-library?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=rsuite#free)
 - [**Mantine UI**](https://formengine.io/react-form-components-library/mantine/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=mantine)
 
-## Supported Themes - coming soon (click link to check status)
+## Component kits in development
 
+- [**shadcn/ui**](https://formengine.io/react-form-components-library/shadcn-ui/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=shadcn)
 - [**Tailwind**](https://formengine.io/react-form-components-library/tailwind/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=tailwind)
 - [**Ant Design**](https://formengine.io/react-form-components-library/ant-design/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=ant-design)
 - [**Bootstrap**](https://formengine.io/react-form-components-library/bootstrap/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=bootstrap)
 - [**Chakra-UI**](https://formengine.io/react-form-components-library/chakra-ui/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=chakra-ui)
 - [**daisyUI**](https://formengine.io/react-form-components-library/daisyui/?utm_source=github&utm_medium=article&utm_campaign=readme&utm_term=daisyui)
 
-## Bundle size FormEngine Core (for comparison with popular libraries)
+## Example application bundle sizes
 
 | Package                | Total size JS + CSS (raw/gzip) | Framework / Library      | Description                   |
 | ---------------------- | ------------------------------ | ------------------------ | ----------------------------- |
@@ -50,7 +50,7 @@ npm install @react-form-builder/core @mui/material @emotion/react @emotion/style
 
 ## Simple Form Example
 
-[![FormEngine](https://formengine.io/repository-images/simpleform-mui.png)](https://formengine.io/documentation/?utm_source=github&utm_medium=article_banner-for&utm_campaign=readme#quick-start)
+[![FormEngine](https://formengine.io/repository-images/simpleform-mui.png)](https://formengine.io/documentation/formengine-core/installation/?utm_source=github&utm_medium=article_banner-for&utm_campaign=readme#quick-start)
 
 ## Simple Form JSON Example
 
@@ -82,8 +82,8 @@ npm install @react-form-builder/core @mui/material @emotion/react @emotion/style
         "key": "submit",
         "type": "MuiButton",
         "props": {
-          "appearance": {
-            "value": "primary"
+          "variant": {
+            "value": "contained"
           },
           "children": {
             "value": "Submit"
@@ -111,6 +111,7 @@ npm install @react-form-builder/core @mui/material @emotion/react @emotion/style
 ```tsx
 import {view as muiView} from '@react-form-builder/components-material-ui'
 import {FormViewer} from '@react-form-builder/core'
+import '@react-form-builder/core/assets/styles.css'
 
 const simpleForm = {
   'errorType': 'MuiErrorWrapper',
@@ -157,8 +158,8 @@ const simpleForm = {
         'key': 'submit',
         'type': 'MuiButton',
         'props': {
-          'appearance': {
-            'value': 'primary'
+          'variant': {
+            'value': 'contained'
           },
           'children': {
             'value': 'Submit'
@@ -200,14 +201,15 @@ export const App = () => (
 
 ## 💙 Why developers love FormEngine Core?
 
-- **Open Source & Free Forever** – no vendor lock-in, no nonsense.
+- **MIT License** – FormEngine Core is free for commercial and non-commercial use.
 - **Less Code, Fewer Bugs** – logic and UI stay separate.
-- **JSON-First Architecture** – define, render, and validate without touching React internals.
-- **UI-Agnostic Components** - Works seamlessly with any UI library (MUI, Ant Design, shadcn/ui, and others).
-- **Framework-Agnostic** - Can also be used without any framework via CDN.
-- **Multi-Database Support** - Compatible with MySQL, PostgreSQL, MongoDB, SQLite, and more.
+- **JSON-First Architecture** – Render forms from FormEngine JSON definitions. The schema generator
+  provides validation and autocomplete for those definitions. [JSON Schema guide](https://formengine.io/documentation/formengine-core/json-schema/)
+- **Custom Components** – Register your own React components or use the available component kits.
+- **Standalone Viewer** – Use the [viewer bundle](packages/viewer-bundle#quickstart) to embed forms in a plain HTML page.
+- **Form Submission** – Receive validated values in a custom action and send them to your application API.
 - **Built-in Validation with Zod** - Pre-configured validation powered by Zod.
-- **Extensible Validation Support** - Works with Yup, AJV, Zod, Superstruct, Joi, and other libraries.
+- **Extensible Validation Support** – Register custom field rules and form validators.
 - **Localization** - Powerful capabilities for localizing forms using [Fluent.js](https://projectfluent.org).
 - **Responsive Layouts** - Build forms that automatically adapt to all screen sizes.
 - **Custom Actions** - Enhance forms with interactive logic through custom JavaScript.
@@ -219,26 +221,50 @@ export const App = () => (
 
 ## 📘 Documentation
 
-- [Full Documentation](https://formengine.io/documentation/?utm_source=github&utm_medium=article&utm_campaign=readme#quick-start)
+- [Full Documentation](https://formengine.io/documentation/?utm_source=github&utm_medium=article&utm_campaign=readme)
 - [FAQ](https://formengine.io/documentation/category/faq?utm_source=github&utm_medium=article&utm_campaign=readme)
 - [Guides](https://formengine.io/documentation/category/guides?utm_source=github&utm_medium=article&utm_campaign=readme)
 
 ## 🗄️ Repository structure
 
-- **Community:** FormEngine Core source code and examples (MIT).
-- **Premium:** Examples for Premium On-Premise Drag-and-Drop React Form Builder ([EULA](https://formengine.io/eula/)). Premium On-Premise Drag-and-Drop React
-  Form Builder
+- **Community** – FormEngine Core and community examples are MIT-licensed.
+- **Premium** – FormEngine Designer and premium examples are covered by the [FormEngine EULA](EULA.md).
+- [Package licensing details](LICENSE.md)
 - [Source Code](https://github.com/OptimaJetLLC/formengine/tree/master/packages)
 
-## 🧩 Compatibility 
+## Run locally from source
 
-- **Works out of the box with** - [Next.js](https://formengine.io/documentation/usage-with-nextjs?utm_source=github&utm_medium=article&utm_campaign=readme).
-- **Fully supports** - [Remix](https://formengine.io/documentation/usage-with-remix?utm_source=github&utm_medium=article&utm_campaign=readme).
+Clone the repository and use the Node.js version in [.nvmrc](.nvmrc) and the npm version in [package.json](package.json).
+
+```bash
+git clone https://github.com/OptimaJetLLC/formengine.git
+cd formengine
+nvm install
+nvm use
+npm install
+npm run start:viewer
+```
+
+Open the local URL printed by Vite to try the Form Viewer. Run the Form Builder example from the repository root in another terminal.
+
+```bash
+npm run start:builder
+```
+
+See [Contributing](CONTRIBUTING.md) for additional development commands.
+
+## 🧩 Compatibility
+
+- FormEngine Core supports React 18 and 19.
+- Render FormEngine components on the client in Next.js and Remix.
+  [Next.js guide](https://formengine.io/documentation/usage-with-nextjs/) · [Remix guide](https://formengine.io/documentation/usage-with-remix/)
 
 ## ✅ Validation
 
-- **Built-in Validation with Zod** - [Pre-configured validation powered by Zod](https://formengine.io/documentation/validation?utm_source=github&utm_medium=article&utm_campaign=readme)
-- **Extensible Validation Support** - [Works with Yup, AJV, Zod, Superstruct, Joi, and other libraries](https://formengine.io/documentation/validation?utm_source=github&utm_medium=article&utm_campaign=readme#External)
+- **Built-in Validation with Zod** – Use built-in rules for common field types.
+  [Built-in validators](https://formengine.io/documentation/formengine-core/validation/#built-in-validators-based-on-zod)
+- **Extensible Validation** – Register custom rules or call a validation library from your own validator.
+  [Custom validation](https://formengine.io/documentation/formengine-core/validation/#custom-validation)
 
 ## Ready to use Pre-Built RSuite Form UI Components
 
@@ -321,8 +347,8 @@ npm install @react-form-builder/core @react-form-builder/components-rsuite
 
 ## 🫶 We hope this project has saved you hours - ⭐ **star this repo** to support development. Your support keeps FormEngine Core open and free
 
-[![FormEngine](https://formengine.io/repository-images/star-click.gif)](https://formengine.io/documentation/?utm_source=github&utm_medium=banner-top&utm_campaign=readme#quick-start)
-[![Documentation](https://img.shields.io/badge/Documentation-Install-4286F4?style=for-the-badge&logo=read-the-docs&logoColor=white)](https://formengine.io/documentation/#quick-start?utm_source=github&utm_medium=article-badge&utm_campaign=readme#quick-start)
+[![FormEngine](https://formengine.io/repository-images/star-click.gif)](https://formengine.io/documentation/formengine-core/installation/?utm_source=github&utm_medium=banner-top&utm_campaign=readme#quick-start)
+[![Documentation](https://img.shields.io/badge/Documentation-Install-4286F4?style=for-the-badge&logo=read-the-docs&logoColor=white)](https://formengine.io/documentation/formengine-core/installation/?utm_source=github&utm_medium=article-badge&utm_campaign=readme#quick-start)
 [![LLMs.txt](https://img.shields.io/badge/_LLMs.txt-FF69B4?style=for-the-badge)](https://formengine.io/llms?utm_source=github&utm_medium=article-badge&utm_campaign=readme)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://hk.linkedin.com/company/optimajet?utm_source=github&utm_medium=article-badge&utm_campaign=readme)
 [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@optimajet?utm_source=github&utm_medium=article-badge&utm_campaign=readme)

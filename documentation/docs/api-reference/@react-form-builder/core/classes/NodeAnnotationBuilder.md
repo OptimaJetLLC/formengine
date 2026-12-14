@@ -622,6 +622,28 @@ the instance of the metadata property builder.
 
 ***
 
+### withSlotConditionResolver()
+
+> **withSlotConditionResolver**(`slotConditionResolver`): `this`
+
+Registers a resolver for saved conditions on this slot.
+
+#### Parameters
+
+##### slotConditionResolver
+
+(`source`, `parentProps`) => `boolean`
+
+the resolver that evaluates the saved condition with the current parent properties.
+
+#### Returns
+
+`this`
+
+the instance of the metadata property builder.
+
+***
+
 ### create()
 
 > `static` **create**\<`T`\>(`editor`): [`AnnotationBuilder`](AnnotationBuilder.md)\<`T`\>

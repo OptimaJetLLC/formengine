@@ -1,5 +1,6 @@
 import type {ComponentType} from 'react'
 import type {ComponentTreeProps} from '../ComponentTreeProps'
+import type {Model} from '../features/define/utils/Model'
 import type {ComponentStore} from '../stores/ComponentStore'
 import type {ComponentData, IComponentDataProvider} from './contexts/ComponentDataContext'
 import {groupBy} from './groupBy'
@@ -9,36 +10,47 @@ import {needRender} from './needRender'
 type SlotConditionFn = (parentProps: Record<string, unknown>) => boolean
 
 const fnCache = new Map<string, SlotConditionFn>()
+const defaultContainerKey = 'children'
 
-function getOrCreateFn(source: string): SlotConditionFn {
+function getSlot(componentStore: ComponentStore) {
+  return componentStore.slot || defaultContainerKey
+}
+
+function getOrCreateFn(source: string): SlotConditionFn | undefined {
   const fn = fnCache.get(source)
   if (fn) return fn
 
-  const result = new Function('parentProps', source) as SlotConditionFn
-  fnCache.set(source, result)
-  return result
+  try {
+    const result = new Function('parentProps', source) as SlotConditionFn
+    fnCache.set(source, result)
+    return result
+  } catch (e) {
+    if (!(e instanceof EvalError)) throw e
+    console.warn(e)
+    return undefined
+  }
 }
 
 /**
  * Performs the function of checking if the child component can be bound. **Internal use only.**
  * @param childStore the child component settings.
  * @param parentProps the parent component properties.
+ * @param parentModel the parent component model containing the slot resolvers.
  * @returns true, if the child component can be bound, false otherwise.
  */
-export function checkSlotCondition(childStore: ComponentStore, parentProps: any) {
+export function checkSlotCondition(childStore: ComponentStore, parentProps: any, parentModel?: Model) {
   const fnSource = childStore.slotCondition?.trim()
   // it's OK - no condition to bind
   if (!fnSource) return true
-  const fn = getOrCreateFn(fnSource)
+  const resolver = parentModel?.slotConditionResolvers?.get(getSlot(childStore))
+  const condition = resolver ? undefined : getOrCreateFn(fnSource)
   try {
-    return fn(parentProps)
+    return resolver ? resolver(fnSource, parentProps) : (condition?.(parentProps) ?? false)
   } catch (e) {
     console.warn(e)
     return false
   }
 }
-
-const defaultContainerKey = 'children'
 
 /**
  * Returns the {@link Record} with all child components. **Internal use only.**
@@ -57,8 +69,8 @@ export function getChildren(
   const ComponentTree = componentTreeItem
   const currentProps: Record<string, any> = {}
 
-  const groups = groupBy(containers, value => value.store.slot || defaultContainerKey)
-  const isSlotConditionSatisfied = (child: ComponentData) => checkSlotCondition(child.store, componentProps)
+  const groups = groupBy(containers, value => getSlot(value.store))
+  const isSlotConditionSatisfied = (child: ComponentData) => checkSlotCondition(child.store, componentProps, data.model)
   const isNeedRender = (child: ComponentData) => needRender(child.store, data.dataRoot)
 
   for (const [key, children] of Object.entries(groups)) {

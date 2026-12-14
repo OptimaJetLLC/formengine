@@ -206,7 +206,8 @@ npm-test:
   FROM +test-sources
   WORKDIR /repo
   ENV CI=true
-  RUN --secret FORMENGINE_TEST_LICENSE_KEY --secret FORMENGINE_TEST_LICENSE_KEYS_JSON --secret FORMENGINE_FORMS_WITH_VERSIONS_LICENSE_KEY \
+  # Secret values are not part of the cache key. Load them afresh for each run.
+  RUN --no-cache --secret FORMENGINE_TEST_LICENSE_KEY --secret FORMENGINE_TEST_LICENSE_KEYS_JSON --secret FORMENGINE_FORMS_WITH_VERSIONS_LICENSE_KEY \
     node scripts/write-test-license-env.ts
   TRY
     RUN npm run test:module
@@ -266,7 +267,7 @@ npm-e2e:
   ENV PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
   COPY +test-sources/repo+ /repo
   WORKDIR /repo
-  RUN --secret FORMENGINE_TEST_LICENSE_KEY --secret FORMENGINE_TEST_LICENSE_KEYS_JSON --secret FORMENGINE_FORMS_WITH_VERSIONS_LICENSE_KEY \
+  RUN --no-cache --secret FORMENGINE_TEST_LICENSE_KEY --secret FORMENGINE_TEST_LICENSE_KEYS_JSON --secret FORMENGINE_FORMS_WITH_VERSIONS_LICENSE_KEY \
     node scripts/write-test-license-env.ts
   RUN --no-cache npm run test:e2e; echo $? > /tmp/npm-e2e-exit-code
   WAIT

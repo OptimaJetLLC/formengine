@@ -14,7 +14,7 @@ the type of React component properties.
 
 ### Constructor
 
-> **new Model**\<`T`\>(`component`, `name?`, `actionsInitializer?`, `valued?`, `valueType?`, `defaultProps?`, `css?`, `wrapperCss?`, `typeName?`, `kind?`, `readOnly?`, `propsBindingTypes?`, `uncontrolledValue?`, `disabled?`, `dataBindingType?`, `features?`): `Model`\<`T`\>
+> **new Model**\<`T`\>(`component`, `name?`, `actionsInitializer?`, `valued?`, `valueType?`, `defaultProps?`, `css?`, `wrapperCss?`, `typeName?`, `kind?`, `readOnly?`, `propsBindingTypes?`, `uncontrolledValue?`, `disabled?`, `dataBindingType?`, `features?`, `slotConditionResolvers?`): `Model`\<`T`\>
 
 Creates component metadata for the form viewer.
 
@@ -116,6 +116,12 @@ the type of component data binding.
 
 the component features that provide additional information about component's characteristic.
 
+##### slotConditionResolvers?
+
+`ReadonlyMap`\<`string`, (`source`, `parentProps`) => `boolean`\>
+
+the condition resolvers keyed by slot name.
+
 #### Returns
 
 `Model`\<`T`\>
@@ -199,6 +205,14 @@ the component property binding types.
 > `readonly` `optional` **readOnly?**: `string`
 
 the name of the component property that stores the read-only flag.
+
+***
+
+### slotConditionResolvers?
+
+> `readonly` `optional` **slotConditionResolvers?**: `ReadonlyMap`\<`string`, (`source`, `parentProps`) => `boolean`\>
+
+the condition resolvers keyed by slot name.
 
 ***
 

@@ -4,6 +4,12 @@ All notable changes to FormEngine are documented here. For full, detailed releas
 
 - Latest release notes: https://formengine.io/documentation/release-notes
 
+## 12.3.0 - December 7, 2026
+
+Render RSuite Tab content under strict CSP, define custom slot condition resolvers, and apply dependency security updates.
+
+[Full release notes for 12.3.0](https://formengine.io/documentation/release-notes/12.3.0)
+
 ## 12.2.0 - November 29, 2026
 
 Designer hotkeys for embedders, Monaco JSON autoformat, button-safe node slots (MtButton fixed), and dependency security updates.

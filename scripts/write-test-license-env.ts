@@ -3,7 +3,7 @@
 /* eslint-disable no-console */
 
 /**
- * Writes root `.env` for CI tests from GitHub Actions / Earthly secrets (test keys only).
+ * Writes root `.env` for CI tests from optional GitHub Actions / Earthly test license secrets.
  * Deploy keys (demo/example) are not written here.
  */
 
@@ -31,17 +31,13 @@ function quoteDotenvValue(value: string): string {
 }
 
 const repoRoot = process.cwd()
-const testKey = process.env[ENV_TEST]?.trim()
 const matrixRaw = process.env[ENV_MATRIX]?.trim()
 
-if (!testKey || !matrixRaw) {
-  console.error(`❌ ${ENV_TEST} and ${ENV_MATRIX} must be set for CI tests`)
-  process.exit(1)
-}
-
 try {
-  const keys = parseTestLicenseMatrix(matrixRaw)
-  assertTestLicenseMatrixComplete(keys, discoverTestLicenseExportNames(repoRoot))
+  if (matrixRaw) {
+    const keys = parseTestLicenseMatrix(matrixRaw)
+    assertTestLicenseMatrixComplete(keys, discoverTestLicenseExportNames(repoRoot))
+  }
 } catch (error) {
   console.error(`❌ ${error instanceof Error ? error.message : String(error)}`)
   process.exit(1)
@@ -57,4 +53,4 @@ for (const envName of GHA_TEST_LICENSE_ENV_NAMES) {
 }
 
 writeFileSync(join(repoRoot, '.env'), `${lines.join('\n')}\n`, 'utf8')
-console.log(`Wrote ${join(repoRoot, '.env')} (test license keys only)`)
+console.log(`Wrote ${join(repoRoot, '.env')} for CI tests`)

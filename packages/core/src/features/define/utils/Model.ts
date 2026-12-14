@@ -1,5 +1,6 @@
 import {observer} from 'mobx-react'
 import type {ComponentType} from 'react'
+import type {Annotation} from '../../annotation/types/annotations/Annotation'
 import type {Css} from '../../style/types'
 import type {SchemaType} from '../../validation/types/SchemaType'
 import type {ActionsInitializer, ComponentKind} from '../types'
@@ -40,6 +41,7 @@ export class Model<T = any> {
    * @param disabled the name of the component property that stores the disabled flag.
    * @param dataBindingType the type of component data binding.
    * @param features the component features that provide additional information about component's characteristic.
+   * @param slotConditionResolvers the condition resolvers keyed by slot name.
    * @template T the type of React component properties.
    */
   constructor(
@@ -58,7 +60,8 @@ export class Model<T = any> {
     readonly uncontrolledValue?: unknown,
     readonly disabled?: string,
     readonly dataBindingType: DataBindingType = 'none',
-    readonly features: ComponentFeatures = {}
+    readonly features: ComponentFeatures = {},
+    readonly slotConditionResolvers?: ReadonlyMap<string, NonNullable<Annotation['slotConditionResolver']>>
   ) {
     if (this.valued && this.dataBindingType === 'none') {
       this.dataBindingType = 'twoWay'
