@@ -16,7 +16,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "antd": "^6.7.2"
+    "antd": "^6.7.3"
   },
   "peerDependencies": {
     "@react-form-builder/core": "12.3.0",
