@@ -6,9 +6,10 @@ sidebar_position: 10000
 ---
 
 import CustomComponents from '../_custom-components.mdx'
+import {componentDocs} from '@site/src/lib/component-docs'
 
 export const MaterialUIComponentsDocItem = ({link, caption}) => {
-  return !link ? caption : <a target="_blank" href={`https://mui.com/material-ui${link}`}>{caption}</a>
+  return !link ? caption : <a target="_blank" href={`${componentDocs.materialUi}${link}`}>{caption}</a>
 }
 
 export const ComponentLink = ({tag, link}) => {

@@ -4,6 +4,7 @@ import type {Config} from '@docusaurus/types'
 import {resolve} from 'node:path'
 import {env} from 'node:process'
 import {themes as prismThemes} from 'prism-react-renderer'
+import agentDocumentation from './plugins/agent-documentation/index.ts'
 import remarkDesignerGuideLinks from './src/remark/designerGuideLinks.mjs'
 import {getDesignerGuideBase, SITE_HOME_URL} from './src/constants/siteLinks'
 
@@ -302,23 +303,7 @@ const config: Config = {
     },
   } satisfies Preset.ThemeConfig,
   plugins: [
-    [
-      '@signalwire/docusaurus-plugin-llms-txt',
-      {
-        siteTitle: 'This is the documentation for the FormEngine packages.',
-        siteDescription: 'It contains detailed manuals, components, and utilities for creating user interfaces.',
-        depth: 2,
-        onRouteError: 'throw',
-        content: {
-          relativePaths: false,
-          includeBlog: false,
-          includePages: false,
-          enableLlmsFullTxt: true,
-          includeVersionedDocs: false,
-          enableMarkdownFiles: false,
-        }
-      }
-    ],
+    agentDocumentation,
     require.resolve('./plugins/custom-webpack-plugin/index.cjs'),
     require.resolve('docusaurus-plugin-image-zoom'),
     '@docsearch/docusaurus-adapter',

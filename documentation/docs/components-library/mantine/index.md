@@ -6,9 +6,10 @@ sidebar_position: 20000
 ---
 
 import CustomComponents from '../_custom-components.mdx'
+import {componentDocs} from '@site/src/lib/component-docs'
 
 export const MantineComponentsDocItem = ({link, caption}) => {
-  return !link ? caption : <a target="_blank" rel="noopener noreferrer" href={`https://mantine.dev${link}`}>{caption}</a>
+  return !link ? caption : <a target="_blank" rel="noopener noreferrer" href={`${componentDocs.mantine}${link}`}>{caption}</a>
 }
 
 export const ComponentLink = ({tag, link}) => {
