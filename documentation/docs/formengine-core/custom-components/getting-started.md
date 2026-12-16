@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Getting Started with Custom Components
-description: This guide will help you create your first custom component for FormEngine Cor
+description: Create your first custom component for FormEngine Core and use it in a React form.
 ---
 
 # Getting Started with Custom Components

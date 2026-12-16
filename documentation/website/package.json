@@ -16,8 +16,7 @@
     "copy-bundle-charts": "node scripts/copy-bundle-charts.ts",
     "compress-all-images": "node scripts/compress-images.ts ./static",
     "compress-changed-images": "(git diff --name-only --relative -z master -- 'static/**/*.jpg' 'static/**/*.jpeg' 'static/**/*.png' 'static/**/*.gif' || true; git ls-files --others --exclude-standard -z -- 'static/**/*.jpg' 'static/**/*.jpeg' 'static/**/*.png' 'static/**/*.gif' || true) | xargs -0 -r -n1 node scripts/compress-images.ts",
-    "compress-image": "node scripts/compress-images.ts",
-    "postbuild": "node scripts/fix-llms-links.ts"
+    "compress-image": "node scripts/compress-images.ts"
   },
   "dependencies": {
     "@docsearch/core": "^5.2.0",
@@ -36,7 +35,6 @@
     "@react-form-builder/components-rsuite-table": "file:packages/react-form-builder-components-rsuite-table.tgz",
     "@react-form-builder/components-uploader": "file:packages/react-form-builder-components-uploader.tgz",
     "@react-form-builder/core": "file:packages/react-form-builder-core.tgz",
-    "@signalwire/docusaurus-plugin-llms-txt": "^1.2.2",
     "clsx": "^2.1.1",
     "docusaurus-plugin-image-zoom": "^3.0.1",
     "prism-react-renderer": "^2.4.1",
@@ -53,13 +51,27 @@
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/tsconfig": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
+    "@docusaurus/utils": "^3.10.2",
+    "@types/estree": "^1.0.8",
+    "@types/mdast": "^4.0.4",
     "cross-env": "^10.1.0",
     "docusaurus-plugin-typedoc": "^1.4.3",
     "dotenv-cli": "^11.1.0",
+    "mdast-util-gfm": "^3.0.0",
+    "mdast-util-mdx-jsx": "^3.2.0",
+    "mdast-util-to-markdown": "^2.1.2",
+    "mdast-util-to-string": "^4.0.0",
+    "remark-directive": "^4.0.0",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.0",
+    "remark-parse": "^11.0.0",
     "sharp": "^0.35.6",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
   },
   "browserslist": {
     "production": [
