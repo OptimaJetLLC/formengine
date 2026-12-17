@@ -24,18 +24,22 @@ describe('MuiBox / MuiStack / MuiTypography native MUI v9 props', () => {
   it('MuiStack applies layout via sx', () => {
     render(
       withTheme(
-        <Stack data-testid="mui-stack" sx={{justifyContent: 'center', alignItems: 'flex-end', flexWrap: 'wrap'}}>
-          item
-        </Stack>
+        <>
+          <Stack data-testid="mui-stack" sx={{justifyContent: 'center', alignItems: 'flex-end', flexWrap: 'wrap'}}>
+            item
+          </Stack>
+          <div data-testid="alignment-reference" style={{display: 'flex', alignItems: 'flex-end'}} />
+        </>
       )
     )
 
     const el = screen.getByTestId('mui-stack')
+    const reference = screen.getByTestId('alignment-reference')
     expect(el).toHaveStyle({
       justifyContent: 'center',
-      alignItems: 'flex-end',
       flexWrap: 'wrap',
     })
+    expect(getComputedStyle(el).alignItems).toBe(getComputedStyle(reference).alignItems)
   })
 
   it('MuiTypography uses the native align prop', () => {
