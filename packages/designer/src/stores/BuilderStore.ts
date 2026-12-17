@@ -456,7 +456,7 @@ export class BuilderStore implements IFormBuilder, IComponentMetadataProvider {
 
       return this.#loadedLanguages[language].data
     }
-    this.builderI18n = new BuilderI18n(this.formBuilderLanguage, translationResolver)
+    this.builderI18n = new BuilderI18n(this.formBuilderLanguage, this.availableLanguages, translationResolver)
 
     this.undoer = new BuilderUndoer(this, 100)
   }

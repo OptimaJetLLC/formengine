@@ -16,9 +16,13 @@ export class BuilderI18n {
   /**
    * Creates i18n for the form builder.
    * @param initialLanguage the initial UI language.
+   * @param availableLanguages the UI languages configured for the form builder.
    * @param translationResolver the callback function that returns JSON with a translation by the specified language.
    */
-  constructor(initialLanguage: Language, translationResolver: TranslationResolver) {
+  constructor(initialLanguage: Language, availableLanguages: readonly Language[], translationResolver: TranslationResolver) {
+    const fallback = [initialLanguage.fullCode]
+    const fallbackByLanguage = Object.fromEntries(availableLanguages.map(({fullCode}) => [fullCode, fallback] as const))
+
     i18next
       .use(
         resourcesToBackend((language, _ns, callback) => {
@@ -35,8 +39,10 @@ export class BuilderI18n {
       .init(
         {
           lng: initialLanguage.fullCode,
-          fallbackLng: [initialLanguage.fullCode],
+          // Explicit fallback entries register configured language codes with i18next.
+          fallbackLng: {...fallbackByLanguage, default: fallback},
           load: 'currentOnly',
+          returnEmptyString: true,
           interpolation: {
             escapeValue: false,
           },

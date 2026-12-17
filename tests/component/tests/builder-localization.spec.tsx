@@ -1,7 +1,7 @@
-import {BiDi, Language} from '@react-form-builder/core'
-import {type FormBuilderI18n, FormBuilderI18nData} from '@react-form-builder/designer'
+import {BiDi, globalDefaultLanguage, Language} from '@react-form-builder/core'
+import type {FormBuilderI18n, FormBuilderI18nData} from '@react-form-builder/designer'
 import {waitFor} from '@testing-library/react'
-import {describe, expect, it} from 'vitest'
+import {describe, expect, it, vi} from 'vitest'
 import {flushPendingLinkLoads} from '../util/flushStylesheetLoadQueue'
 import {renderBuilder} from '../util/renderBuilder'
 import {switchLanguage} from './designerUtils'
@@ -203,6 +203,61 @@ describe('builder i18n fallback language behavior', () => {
     })
 
     unmount()
+  })
+
+  it('keeps an empty label and uses the fallback for an omitted label', async () => {
+    const language = new Language('tr', 'TR', 'Turkish', 'Türkçe')
+    const i18n: FormBuilderI18n = {
+      languages: [globalDefaultLanguage, language],
+      getData: async code => ({
+        data: code === language.fullCode ? {leftPanel: {sectionName: {components: ''}}} : {},
+      }),
+    }
+
+    const {container, findByTestId} = await renderBuilder(testForm, {i18n})
+    await flushPendingLinkLoads()
+    const componentsTab = await findByTestId('Components_Tab')
+    const treeTab = await findByTestId('Tree_Tab')
+    expect(componentsTab).toHaveTextContent('Components')
+
+    await switchLanguage(language.fullCode, container)
+
+    await waitFor(() => {
+      expect(document.documentElement).toHaveAttribute('lang', language.fullCode)
+      expect(componentsTab.textContent).toBe('')
+      expect(treeTab).toHaveTextContent('Tree')
+    })
+  })
+
+  it.each([
+    {
+      language: new Language('ar', 'EG+corp', 'Custom Arabic', 'Custom Arabic', BiDi.RTL),
+      translationCode: 'ar-EG+corp',
+    },
+    {
+      language: new Language('pt', 'br', 'Brazilian Portuguese', 'Português brasileiro'),
+      translationCode: 'pt-BR',
+    },
+  ])('loads UI translations for the configured code $language.fullCode', async ({language, translationCode}) => {
+    const label = 'Custom component list'
+    const getData = vi.fn<FormBuilderI18n['getData']>(async code => ({
+      data: code === translationCode ? {leftPanel: {sectionName: {components: label}}} : {},
+    }))
+    const i18n: FormBuilderI18n = {languages: [globalDefaultLanguage, language], getData}
+
+    const {container, findByTestId} = await renderBuilder(testForm, {i18n})
+    await flushPendingLinkLoads()
+    const componentsTab = await findByTestId('Components_Tab')
+    expect(getData).not.toHaveBeenCalledWith(translationCode)
+
+    await switchLanguage(language.fullCode, container)
+
+    await waitFor(() => {
+      expect(componentsTab).toHaveTextContent(label)
+      expect(getData).toHaveBeenCalledWith(translationCode)
+      expect(document.documentElement).toHaveAttribute('lang', language.fullCode)
+      expect(document.documentElement).toHaveAttribute('dir', language.bidi)
+    })
   })
 
   it('handles empty i18n configuration', async () => {
