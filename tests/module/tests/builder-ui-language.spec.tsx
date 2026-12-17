@@ -113,6 +113,7 @@ describe('LocalStorageSynchronizer builder chrome language resolution', () => {
   let storage: Record<string, string>
 
   beforeEach(() => {
+    const loadBuiltInLanguage = vi.spyOn(builtInLanguages, 'getData').mockResolvedValue({data: {}, componentsLocale: {}})
     storage = {}
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => (key in storage ? storage[key] : null),
@@ -130,6 +131,10 @@ describe('LocalStorageSynchronizer builder chrome language resolution', () => {
         return Object.keys(storage).length
       },
     } as Storage)
+
+    return () => {
+      loadBuiltInLanguage.mockRestore()
+    }
   })
 
   afterEach(() => {

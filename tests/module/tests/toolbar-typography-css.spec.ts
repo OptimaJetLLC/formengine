@@ -9,14 +9,14 @@ const readDesignerBaseCss = () => {
   const whereMatch = css.match(/:where\(([\s\S]*?)\)\s*\{/)
   expect(whereMatch).not.toBeNull()
 
-  const typographyMatch = css.match(/font-family:\s*(Apple-System,[^;]+);\s*font-size:\s*([^;]+);\s*line-height:\s*([^;]+);/)
+  const typographyMatch = css.match(/font-family:\s*Apple-System,[^;]+;\s*font-size:\s*([^;]+);\s*line-height:\s*([^;]+);/)
   expect(typographyMatch).not.toBeNull()
 
   return {
+    css,
     selectors: whereMatch![1],
-    fontFamily: typographyMatch![1].trim(),
-    fontSize: typographyMatch![2].trim(),
-    lineHeight: typographyMatch![3].trim(),
+    fontSize: typographyMatch![1].trim(),
+    lineHeight: typographyMatch![2].trim(),
   }
 }
 
@@ -33,18 +33,13 @@ describe('Designer toolbar typography CSS', () => {
   })
 
   it('applies shared base typography to [data-fe-toolbar]', () => {
-    const {selectors, fontFamily, fontSize, lineHeight} = readDesignerBaseCss()
+    const {css, selectors, fontSize, lineHeight} = readDesignerBaseCss()
     expect(selectors).toContain('[data-fe-toolbar]')
     expect(fontSize).toBe('14px')
     expect(lineHeight).toBe('1.42857143')
 
-    // jsdom cannot parse nested rules from formengine-rsuite.css; apply the shared selectors flat.
     const style = document.createElement('style')
-    style.textContent = `:where(${selectors}) {
-      font-family: ${fontFamily};
-      font-size: ${fontSize};
-      line-height: ${lineHeight};
-    }`
+    style.textContent = css
     document.head.appendChild(style)
 
     const toolbar = document.createElement('div')
@@ -63,7 +58,8 @@ describe('Designer toolbar typography CSS', () => {
     const plainStyle = getComputedStyle(plain)
 
     expect(toolbarStyle.fontSize).toBe(fontSize)
-    expect(toolbarStyle.lineHeight).toBe(lineHeight)
+    // The unitless line-height resolves against the 14px font size.
+    expect(toolbarStyle.lineHeight).toBe('20px')
     expect(toolbarStyle.fontFamily).toBe(builderStyle.fontFamily)
     expect(toolbarStyle.fontSize).toBe(builderStyle.fontSize)
     expect(toolbarStyle.lineHeight).toBe(builderStyle.lineHeight)
