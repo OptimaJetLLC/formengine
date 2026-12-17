@@ -37,13 +37,8 @@ test.describe('onFormElementAdd and onFormElementRemove callbacks', {
     await clearForm(page)
     await clearRecordedCalls(page)
 
-    await page.getByTestId('add-button').first().click({force: true})
-    await page
-      .locator('.rs-modal-wrapper')
-      .locator('div')
-      .filter({hasText: /^Calendar$/})
-      .first()
-      .click({force: true})
+    await page.getByTestId('add-button').first().click()
+    await page.getByRole('dialog').getByTestId('RsCalendar-palette-component').click()
 
     await expect(page.getByTestId('rsCalendar1-editable-wrapper')).toBeVisible()
     await expect(page.locator('[data-fe-toolbar-ready]').getByText('rsCalendar1')).toBeVisible()
