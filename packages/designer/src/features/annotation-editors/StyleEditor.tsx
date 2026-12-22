@@ -1,13 +1,12 @@
 import {namedObserver, useComponentData} from '@react-form-builder/core'
-import {useCallback, useMemo, useState} from 'react'
+import {useCallback, useState} from 'react'
 import type {Device} from '../../utils/types'
 import {Rows} from '../components/Containers'
 import type {RadioButtonsProps} from '../components/RadioButtons'
-import {RadioButtons} from '../components/RadioButtons'
 import {useTranslationPart} from '../localization/hooks'
 import {PropertyBlockHeader} from '../ui/RightPanel/PropertiesEditor/components/PropertyBlockHeader'
-import styles from './StyleCodeEditor.module.css'
 import {StyleCodeField} from './StyleCodeField'
+import {StyleCodeTabs} from './StyleCodeTabs'
 
 /**
  * The part of the style properties of a component.
@@ -32,8 +31,6 @@ interface StyleEditorProps {
   defaultActiveTab?: StylePart
 }
 
-type Item = {value: StylePart; label: string}
-
 const StyleEditorBody = ({device, useWrapperStyles, defaultActiveTab}: StyleEditorProps) => {
   const t = useTranslationPart('styleEditor')
   const [activeTab, setActiveTab] = useState<StylePart>(defaultActiveTab ?? 'style')
@@ -42,18 +39,10 @@ const StyleEditorBody = ({device, useWrapperStyles, defaultActiveTab}: StyleEdit
     setActiveTab(value as StylePart)
   }, [])
 
-  const items: Item[] = useMemo(
-    () => [
-      {value: 'style', label: t('componentTab.name'), hint: t('componentTab.hint')},
-      {value: 'wrapperStyle', label: t('wrapperTab.name'), hint: t('wrapperTab.hint')},
-    ],
-    [t]
-  )
-
   return (
     <Rows data-testid="style-editor">
       <PropertyBlockHeader header={t('header.name')} hint={t('header.hint')} />
-      {useWrapperStyles && <RadioButtons className={styles.tabs} value={activeTab} onChange={handleSelect} items={items} />}
+      {useWrapperStyles && <StyleCodeTabs device={device} value={activeTab} onChange={handleSelect} />}
       <StyleCodeField part={activeTab} device={device} beginContextLine={`${activeTab} {`} cleanButtonTestId="style-editor-clean-button" />
     </Rows>
   )

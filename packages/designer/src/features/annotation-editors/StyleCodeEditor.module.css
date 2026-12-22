@@ -2,6 +2,21 @@
   flex: 0;
 }
 
+.tabLabel {
+  position: relative;
+}
+
+.indicator {
+  position: absolute;
+  inset-inline-start: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--rs-text-active);
+}
+
 .editorWrapper :global(.suggest-widget) {
   width: 100% !important;
   inset-inline-start: 0 !important;

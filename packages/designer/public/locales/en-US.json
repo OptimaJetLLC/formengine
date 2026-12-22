@@ -1001,6 +1001,7 @@
     "nonVisual": "Non-visual"
   },
   "style": {
+    "customStyles": "Custom styles",
     "header": {
       "name": "Styles for className",
       "hint": "CSS styles that are applied via the 'className' property"

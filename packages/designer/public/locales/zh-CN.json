@@ -1047,6 +1047,7 @@
     "search": "搜索..."
   },
   "style": {
+    "customStyles": "自定义样式",
     "any": "任何",
     "component": "组件",
     "componentHint": "适用于组件的样式",

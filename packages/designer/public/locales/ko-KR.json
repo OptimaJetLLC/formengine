@@ -1047,6 +1047,7 @@
     "search": "검색..."
   },
   "style": {
+    "customStyles": "사용자 지정 스타일",
     "any": "임의",
     "component": "컴포넌트",
     "componentHint": "구성요소에 적용되는 스타일",

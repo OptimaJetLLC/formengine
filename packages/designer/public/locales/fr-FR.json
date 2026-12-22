@@ -1047,6 +1047,7 @@
     "search": "Rechercher..."
   },
   "style": {
+    "customStyles": "Styles personnalisés",
     "any": "N'importe lequel",
     "component": "Composant",
     "componentHint": "Styles applicables au composant",

@@ -2,8 +2,11 @@
 sidebar_position: 3
 title: Component styling
 slug: /formengine-designer/features/component-styling
-description: Styling of components in Form Builder is quite simple, you can customize styles for a component on the "Style" tab
+description: Use the Style tab to customize a component and its wrapper for different devices.
+tags: [designer, styling]
 ---
+
+# Component styling
 
 :::info[For form authors]
 
@@ -12,13 +15,10 @@ Change fonts, colors, and spacing on the **Style** tab for each selected compone
 [Full guide →](designer-guide:appearance-and-readability/style-tab-basics/)
 :::
 
-## Component styling
-
 ## Overview
 
-Styling of components in Form Builder is quite simple - you can customize styles for a component on the "Style" tab. The styles will be
-compiled into a CSS class. The name of this CSS class will be passed to the component's rendering function as the `className` property.
-Also, you can to set different styles for [different layouts](/formengine-core/adaptive-layout).
+Select a component and open the **Style** tab. Form Builder compiles the styles into a CSS class and passes its name to the component
+through the `className` property. You can set different styles for [different layouts](/formengine-core/adaptive-layout).
 
 ![Component styling 10](/assets/component-styling/component-styling-10.png)
 
@@ -37,27 +37,30 @@ rendering. This is what the nesting structure of a regular component looks like:
 </Wrapper>
 ```
 
-Styles specific to different HTML elements (for
-example `font-size` for the `Label` component or `fit` for the `Image` component) are applied directly to it. These properties can be edited
-on the `Style` tab, under the `Component` heading.
+On the **Style** tab, use **Component** for properties that apply directly to an element, such as the font size of a label.
+Use **Wrapper** to adjust the size, spacing and position of the surrounding element.
 
-The sizing, padding, positioning and other
-styles inherent in all components are applied to the outer wrapper of the component. They are located under the `Wrapper` heading.
-
-You can also enter the CSS code for the component or wrapper into the editor at the bottom. There you can use all CSS properties such
-selectors, pseudo-classes, etc.
-
-![Component styling 09](/assets/component-styling/component-styling-09.png)
-
-![Component styling 11](/assets/component-styling/component-styling-11.png)
-
-The `Container` components has no outer wrappers, and all styles are attached to it:
+`Container` components have no outer wrapper, so all styles apply directly to the container.
 
 ```tsx
 <Container className="css">
   {children}
 </Container>
 ```
+
+### Finding custom styles
+
+In **Styles for className** and **Inline styles**, a dot beside **Component** or **Wrapper** means that tab contains code for the
+selected device. Clearing the code removes the dot. Changes made in property fields such as **Width** do not affect it.
+
+For example, open **Wrapper** under **Styles for className** to add padding and a background around the email field.
+
+![The Wrapper tab shows CSS for padding and a background around the email field](/assets/component-styling/component-styling-11.png)
+
+Switch to **Component** and use the nested selector `input::placeholder` to change the placeholder color. Both tabs now have a dot,
+so you can see that the wrapper still has custom CSS.
+
+![Both tabs have dots while the Component tab shows the placeholder rule](/assets/component-styling/component-styling-09.png)
 
 ## Styling a header component
 

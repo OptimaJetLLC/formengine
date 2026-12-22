@@ -1047,6 +1047,7 @@
     "search": "検索..."
   },
   "style": {
+    "customStyles": "カスタムスタイル",
     "any": "任意",
     "component": "[コンポーネント]",
     "componentHint": "コンポーネントに適用されるスタイル",
