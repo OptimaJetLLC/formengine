@@ -168,7 +168,7 @@ export class Definer<T extends object> {
    */
   kind = (kind: ComponentKind) => this.#updateWith({kind})
 
-  /*
+  /**
    * Sets the component features that provide additional information about component's characteristic. **Internal use only.**
    * @param name the feature name.
    * @param value the feature value.
