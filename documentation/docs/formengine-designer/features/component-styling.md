@@ -17,7 +17,7 @@ Change fonts, colors, and spacing on the **Style** tab for each selected compone
 
 ## Overview
 
-Select a component and open the **Style** tab. Form Builder compiles the styles into a CSS class and passes its name to the component
+Select a component and open the "Style" tab. Form Builder compiles the styles into a CSS class and passes its name to the component
 through the `className` property. You can set different styles for [different layouts](/formengine-core/adaptive-layout).
 
 ![Component styling 10](/assets/component-styling/component-styling-10.png)
@@ -37,8 +37,8 @@ rendering. This is what the nesting structure of a regular component looks like:
 </Wrapper>
 ```
 
-On the **Style** tab, use **Component** for properties that apply directly to an element, such as the font size of a label.
-Use **Wrapper** to adjust the size, spacing and position of the surrounding element.
+The Component section controls properties of the element itself, such as a label's font size.
+Use the Wrapper section to adjust the size, spacing, and position of the surrounding element.
 
 `Container` components have no outer wrapper, so all styles apply directly to the container.
 
@@ -50,15 +50,14 @@ Use **Wrapper** to adjust the size, spacing and position of the surrounding elem
 
 ### Finding custom styles
 
-In **Styles for className** and **Inline styles**, a dot beside **Component** or **Wrapper** means that tab contains code for the
-selected device. Clearing the code removes the dot. Changes made in property fields such as **Width** do not affect it.
+In the "Styles for className" and "Inline styles" editors, a blue dot marks each tab with custom CSS for the selected device.
+Clearing the code removes the dot. Changing a property such as width outside the editor leaves the dot unchanged.
 
-For example, open **Wrapper** under **Styles for className** to add padding and a background around the email field.
+For example, use the Wrapper tab to add padding and a light blue background to the email field.
 
 ![The Wrapper tab shows CSS for padding and a background around the email field](/assets/component-styling/component-styling-11.png)
 
-Switch to **Component** and use the nested selector `input::placeholder` to change the placeholder color. Both tabs now have a dot,
-so you can see that the wrapper still has custom CSS.
+Switch to the Component tab and set the placeholder color with `input::placeholder`. Both tabs now show a dot.
 
 ![Both tabs have dots while the Component tab shows the placeholder rule](/assets/component-styling/component-styling-09.png)
 
