@@ -85,12 +85,18 @@ const expectResetClearsCurrentTab = async (page: Page, editor: Locator, kind: St
 }
 
 const expectResetKeepsOtherTab = async (page: Page, editor: Locator, kind: StyleCodeEditorKind, wrapperContextLine: string) => {
+  const componentIndicator = editorTab(editor, 'Component').getByRole('img', {name: 'Custom styles'})
+  const wrapperIndicator = editorTab(editor, 'Wrapper').getByRole('img', {name: 'Custom styles'})
   await typeCssInMonaco(editor, page, componentCss)
   await editorTab(editor, 'Wrapper').click()
+  await expect(componentIndicator).toBeVisible()
   await expect(monacoLines(editor)).not.toContainText(componentCss)
   await typeCssInMonaco(editor, page, wrapperCss)
+  await expect(wrapperIndicator).toBeVisible()
 
   await page.getByTestId(kind.cleanButtonTestId).click({force: true})
+  await expect(wrapperIndicator).toBeHidden()
+  await expect(componentIndicator).toBeVisible()
   await expect(monacoLines(editor)).not.toContainText(wrapperCss)
   await expect(monacoLines(editor)).not.toContainText(componentCss)
   await expect(monacoLines(editor)).toContainText(wrapperContextLine)

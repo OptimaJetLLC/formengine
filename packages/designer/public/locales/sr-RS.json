@@ -1047,6 +1047,7 @@
     "search": "Traži..."
   },
   "style": {
+    "customStyles": "Prilagođeni stilovi",
     "any": "Bilo koji",
     "component": "Komponenta",
     "componentHint": "Stilovi koji se odnose na komponentu",

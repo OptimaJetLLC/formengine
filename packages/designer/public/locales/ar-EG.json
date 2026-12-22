@@ -1047,6 +1047,7 @@
     "search": "ابحث..."
   },
   "style": {
+    "customStyles": "أنماط مخصصة",
     "any": "أي",
     "component": "المكون",
     "componentHint": "الأنماط التي تنطبق على المكون",

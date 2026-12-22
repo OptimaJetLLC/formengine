@@ -1,5 +1,6 @@
 import type {LabeledValue} from '@react-form-builder/core'
 import cx from 'clsx'
+import type {ReactNode} from 'react'
 import {Radio, RadioGroup as RRadioGroup} from 'rsuite'
 import type {RadioGroupProps} from 'rsuite/esm/RadioGroup/RadioGroup'
 import {Hinted} from '../annotation-editors/Hinted'
@@ -8,7 +9,11 @@ import styles from './RadioButtons.module.css'
 /**
  * The radio button group element.
  */
-interface RadioButtonItem extends LabeledValue {
+interface RadioButtonItem extends Omit<LabeledValue, 'label'> {
+  /**
+   * The radio button label.
+   */
+  label?: ReactNode
   /**
    * The radio button hint.
    */

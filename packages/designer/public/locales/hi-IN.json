@@ -1047,6 +1047,7 @@
     "search": "खोज...।"
   },
   "style": {
+    "customStyles": "कस्टम स्टाइल",
     "any": "कोई भी",
     "component": "अवयव",
     "componentHint": "शैलियाँ जो घटक पर लागू होती हैं",
