@@ -61,6 +61,9 @@ describe('Singleton palette component', () => {
     expect(disabled).toHaveClass('disabled')
     await hover(disabled)
     expect(await next.findByRole('tooltip')).toHaveTextContent('Only one instance of this component is allowed on the form.')
+
+    // Move the pointer off the sidebar before the next render so its tooltip cannot cover the modal.
+    if (isBrowserMode()) await act(() => userEvent.unhover(disabled))
   })
 
   it('shows the singleton hint in the components modal', async () => {
