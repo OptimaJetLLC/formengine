@@ -76,8 +76,8 @@
     "scripts/cli-lib"
   ],
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@eslint-react/eslint-plugin": "5.30.8",
+    "@biomejs/biome": "2.6.11",
+    "@eslint-react/eslint-plugin": "5.30.9",
     "@eslint/js": "10.0.1",
     "@microsoft/api-extractor": "^7.59.4",
     "@react-form-builder/cli-lib": "*",
@@ -93,8 +93,8 @@
     "@vitest/ui": "^5.1.0",
     "eslint": "10.16.0",
     "eslint-import-resolver-typescript": "4.4.6",
-    "eslint-plugin-import-x": "4.19.0",
-    "eslint-plugin-jsdoc": "65.7.4",
+    "eslint-plugin-import-x": "4.19.1",
+    "eslint-plugin-jsdoc": "65.7.5",
     "eslint-plugin-no-secrets": "^2.3.3",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-perf": "3.4.0",
