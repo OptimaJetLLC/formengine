@@ -285,6 +285,8 @@ FormEngine whenever the form data changes, normalizes it, and updates the Angula
 :::info
 After updating component state in a React callback, call `markForCheck()` so Angular refreshes the data and errors in the template.
 This lets users see their changes before they click **Book**.
+
+Before opening the result dialog, call `detectChanges()` so the dialog contains the latest message when it receives focus.
 :::
 
 ```typescript title='src/app/booking-form/booking-form.component.ts'
@@ -321,7 +323,7 @@ export class BookingFormComponent {
           console.log(this.bookingForm);
           this.dialogMessage = 'Thank you! Your request will be processed!';
         }
-        this.changeDetector.markForCheck()
+        this.changeDetector.detectChanges()
         this.openDialog()
       });
     };
@@ -776,7 +778,7 @@ export class AppComponent {
         } else {
           this.dialogMessage = 'Thank you! Your request will be processed!';
         }
-        this.changeDetector.markForCheck()
+        this.changeDetector.detectChanges()
         this.openDialog()
       });
     };
