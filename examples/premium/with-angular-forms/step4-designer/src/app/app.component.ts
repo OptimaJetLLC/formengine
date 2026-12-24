@@ -102,7 +102,7 @@ export class AppComponent {
         } else {
           this.dialogMessage = 'Thank you! Your request will be processed!'
         }
-        this.changeDetector.markForCheck()
+        this.changeDetector.detectChanges()
         this.openDialog()
       })
     }
