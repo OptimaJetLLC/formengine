@@ -162,7 +162,7 @@ The `step2-formengine` example creates a single Angular component that hosts the
 form data and handles synchronization between Angular and FormEngine.
 
 ```typescript title='src/app/booking-form/booking-form.component.ts'
-import {Component, ElementRef, NgZone, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, ElementRef, NgZone, ViewChild} from '@angular/core'
 import {CommonModule, JsonPipe} from '@angular/common';
 import {AngularReactModule} from '@bubblydoo/angular-react';
 import {createElement, ForwardedRef} from 'react';
@@ -224,7 +224,10 @@ export class BookingFormComponent {
   viewerProps: FormViewerProps;
   formEngineErrors: Record<string, unknown> = {};
 
-  constructor(private readonly ngZone: NgZone) {
+  constructor(
+    private readonly ngZone: NgZone,
+    private readonly changeDetector: ChangeDetectorRef
+  ) {
     const viewerRef: ForwardedRef<IFormViewer> = (ref) => (this.viewerRef = ref);
 
     this.viewerProps = {
@@ -280,8 +283,8 @@ The key integration point between Angular and FormEngine is the `syncFormData` m
 FormEngine whenever the form data changes, normalizes it, and updates the Angular component state.
 
 :::info
-FormEngine calls `onFormDataChange` whenever form values change, giving you a consistent way to keep your Angular state in sync with the
-form UI.
+After updating component state in a React callback, call `markForCheck()` so Angular refreshes the data and errors in the template.
+This lets users see their changes before they click **Book**.
 :::
 
 ```typescript title='src/app/booking-form/booking-form.component.ts'
@@ -298,7 +301,8 @@ export class BookingFormComponent {
         checkin: this.normalizeCheckin(data['checkin'] ?? this.bookingForm.checkin),
       };
 
-      this.formEngineErrors = errors as Record<string, unknown>;
+      this.formEngineErrors = errors
+      this.changeDetector.markForCheck()
     });
   }
 
@@ -317,7 +321,8 @@ export class BookingFormComponent {
           console.log(this.bookingForm);
           this.dialogMessage = 'Thank you! Your request will be processed!';
         }
-        this.openDialog();
+        this.changeDetector.markForCheck()
+        this.openDialog()
       });
     };
 
@@ -615,34 +620,26 @@ the [examples folder](https://github.com/OptimaJetLLC/formengine/tree/master/exa
 
 ## Designer
 
-Designer integration follows the same pattern: mount the React `FormBuilder` through `react-wrapper` from `@bubblydoo/angular-react`.
-For detailed instructions and examples, you can jump to the
-[source code](https://github.com/OptimaJetLLC/formengine/tree/master/examples/premium/with-angular-forms/step4-designer) to see how it works in
-practice.
+The [Designer example](https://github.com/OptimaJetLLC/formengine/tree/master/examples/premium/with-angular-forms/step4-designer)
+mounts `FormBuilder` and `FormViewer` in separate `react-wrapper` components.
 
-While the overall functionality of Designer is largely consistent with `FormViewer`, there are some important differences in the
-initialization mechanics:
-
-- **Components metadata**: Designer needs full component metadata (`componentsMetadata`) to drive the palette, inspector, and schema editor,
-  not just viewer models.
-- **Builder view**: Instead of `createView`, Designer uses `new BuilderView(componentsMetadata)` to configure tool panels, wrappers, and CSS
-  loaders.
-- **Schema persistence**: Designer expects an `IFormStorage` implementation so it can load and save form schemas; in the example this is
-  backed by `localStorage`.
-- **Live schema updates**: The `onFormSchemaChange` callback is used to keep `formSchema` and the preview viewer in sync whenever the user
-  edits the form in Designer.
+- Pass the full component metadata to `new BuilderView(componentsMetadata)` to configure the palette, inspector, and schema editor.
+- Use `createView(viewerComponents)` with the component models for the preview.
+- Designer loads the saved schema through `formStorage.getForm`. Ignore the initial empty canvas until Designer requests the stored form
+  to avoid overwriting it in `localStorage`.
+- When the user edits the schema, `onFormSchemaChange` passes a new `getForm` callback and the current data to the mounted preview.
 
 ```html title='src/app/app.component.html'
 
 <main class="app">
-  <h1>AngularApp</h1>
+  <h1>Angular App</h1>
   <div class="section designer">
     <react-wrapper [component]="Builder" [props]="builderProps"/>
   </div>
 
   <div class="section preview">
     <h2>Synced Form App</h2>
-    <div *ngIf="previewVisible" class="preview-viewer">
+    <div class="preview-viewer">
       <react-wrapper [component]="Viewer" [props]="viewerProps"/>
     </div>
     <button type="button" (click)="onSubmitPreview()">Book</button>
@@ -666,7 +663,7 @@ initialization mechanics:
 
 ```typescript title='src/app/app.component.ts'
 import {CommonModule} from '@angular/common';
-import {Component, ElementRef, NgZone, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, ElementRef, NgZone, ViewChild} from '@angular/core'
 import {AngularReactModule} from '@bubblydoo/angular-react';
 import {createElement, ForwardedRef} from 'react';
 import {
@@ -685,7 +682,7 @@ import {
   IFormViewer,
 } from '@react-form-builder/core';
 import {BuilderView, FormBuilder} from '@react-form-builder/designer';
-import type {FormBuilderProps, IFormStorage} from '@react-form-builder/designer';
+import type {FormBuilderProps} from '@react-form-builder/designer'
 import {customValidators} from './validators';
 import form from './form.json';
 
@@ -711,14 +708,6 @@ const customization = {
 const formName = 'form';
 const defaultFormSchema = JSON.stringify(form);
 
-export const formStorage: IFormStorage = {
-  getForm: async () => localStorage.getItem(formName) || defaultFormSchema,
-  saveForm: async (_, schema) => localStorage.setItem(formName, schema),
-  getFormNames: () => Promise.resolve([formName]),
-  removeForm: () => Promise.resolve(),
-};
-
-export const loadForm = () => formStorage.getForm('');
 const Builder = (props: FormBuilderProps) => createElement(FormBuilder, props);
 const Viewer = (props: FormViewerProps) => createElement(FormViewer, props);
 
@@ -730,12 +719,12 @@ const Viewer = (props: FormViewerProps) => createElement(FormViewer, props);
   styleUrl: './app.component.css',
 })
 export class AppComponent {
+  private builderFormLoaded = false
   protected readonly Builder = Builder;
   protected readonly Viewer = Viewer;
   @ViewChild('resultDialog') resultDialog?: ElementRef<HTMLDialogElement>;
   title = 'FormEngine with Angular designer';
   formSchema = localStorage.getItem(formName) || defaultFormSchema;
-  previewVisible = true;
   previewData: Record<string, unknown> = {
     persons: [{name: '', email: ''}],
     checkin: null,
@@ -746,26 +735,36 @@ export class AppComponent {
   builderProps: FormBuilderProps;
   viewerProps: FormViewerProps;
 
-  constructor(private readonly ngZone: NgZone) {
+  constructor(
+    private readonly ngZone: NgZone,
+    private readonly changeDetector: ChangeDetectorRef
+  ) {
     const viewerRef: ForwardedRef<IFormViewer> = (ref) => (this.viewerRef = ref);
 
     this.builderProps = {
       view: builderView,
-      getForm: this.loadCurrentForm.bind(this),
-      formStorage,
+      formStorage: {
+        getForm: async () => {
+          this.builderFormLoaded = true
+          return this.formSchema
+        },
+        saveForm: async (_, schema) => localStorage.setItem(formName, schema),
+        getFormNames: () => Promise.resolve([formName]),
+        removeForm: () => Promise.resolve(),
+      },
       validators: customValidators,
       onFormSchemaChange: this.onFormSchemaChange.bind(this),
       customization,
-    };
+    }
 
     this.viewerProps = {
       view: viewerView,
-      getForm: this.loadCurrentForm.bind(this),
+      getForm: () => this.formSchema,
       validators: customValidators,
       initialData: this.previewData,
       onFormDataChange: this.onPreviewDataChange.bind(this),
       viewerRef,
-    };
+    }
   }
 
   onSubmitPreview(): void {
@@ -777,7 +776,8 @@ export class AppComponent {
         } else {
           this.dialogMessage = 'Thank you! Your request will be processed!';
         }
-        this.openDialog();
+        this.changeDetector.markForCheck()
+        this.openDialog()
       });
     };
 
@@ -796,6 +796,27 @@ export class AppComponent {
       });
   }
 
+  private onPreviewDataChange(formData: IFormData): void {
+    const {data, errors} = formData
+    this.ngZone.run(() => {
+      this.previewData = data
+      this.previewErrors = errors
+      this.changeDetector.markForCheck()
+    })
+  }
+
+  private onFormSchemaChange(nextSchema: string): void {
+    // Designer emits its empty canvas before requesting the stored form.
+    if (!this.builderFormLoaded || nextSchema === this.formSchema) return
+
+    this.ngZone.run(() => {
+      this.formSchema = nextSchema
+      localStorage.setItem(formName, nextSchema)
+      this.viewerProps = {...this.viewerProps, getForm: () => nextSchema, initialData: this.previewData}
+      this.changeDetector.markForCheck()
+    })
+  }
+
   // ...
 }
 ```
@@ -804,17 +825,11 @@ export class AppComponent {
 
 ### Previewing the form under Designer
 
-The `step4-designer` example renders a live `FormViewer` preview next to the Designer. Both widgets read from the same `formSchema`, so any
-change you make in Designer is immediately reflected in the preview:
+Enter a name in the preview and change the **Check-in** label in Designer. The preview should show the new label and keep the name.
+Reload the page to verify that the label was saved.
 
-- **Builder panel**: `FormBuilder` allows you to add, remove, and configure fields using the rsuite-based component set.
-- **Preview panel**: A separate `FormViewer` instance uses `viewerView` and `getForm: this.loadCurrentForm` to render the current schema
-  with sample data.
-- **Two-way feedback**: Validation errors from the preview are collected into `previewErrors` and shown below the viewer, using the same
-  `collectFormEngineErrors` helper as in the viewer-only example.
-
-This layout makes it easy to iterate on form structure in Designer while continuously checking how the runtime form behaves for end
-users.
+To check validation, leave the email and check-in date empty and click **Book**. Close the dialog and correct the missing values in the
+same form. The **Data** and **Errors** sections below the preview update as you edit the fields.
 
 ---
 

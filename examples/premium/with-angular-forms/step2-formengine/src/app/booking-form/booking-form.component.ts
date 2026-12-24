@@ -1,5 +1,5 @@
 import {CommonModule, JsonPipe} from '@angular/common'
-import {Component, ElementRef, NgZone, ViewChild} from '@angular/core'
+import {ChangeDetectorRef, Component, ElementRef, NgZone, ViewChild} from '@angular/core'
 import {AngularReactModule} from '@bubblydoo/angular-react'
 import {RsViewWrapper, rSuiteComponents} from '@react-form-builder/components-rsuite'
 import {createView, FormViewer, FormViewerProps, IFormData, IFormViewer} from '@react-form-builder/core'
@@ -48,7 +48,10 @@ export class BookingFormComponent {
   viewerProps: FormViewerProps
   formEngineErrors: Record<string, unknown> = {}
 
-  constructor(private readonly ngZone: NgZone) {
+  constructor(
+    private readonly ngZone: NgZone,
+    private readonly changeDetector: ChangeDetectorRef
+  ) {
     const viewerRef: ForwardedRef<IFormViewer> = ref => (this.viewerRef = ref)
 
     this.viewerProps = {
@@ -78,7 +81,8 @@ export class BookingFormComponent {
         checkin: this.normalizeCheckin(data['checkin'] ?? this.bookingForm.checkin),
       }
 
-      this.formEngineErrors = errors as Record<string, unknown>
+      this.formEngineErrors = errors
+      this.changeDetector.markForCheck()
     })
   }
 
@@ -93,6 +97,7 @@ export class BookingFormComponent {
           console.log(this.bookingForm)
           this.dialogMessage = 'Thank you! Your request will be processed!'
         }
+        this.changeDetector.markForCheck()
         this.openDialog()
       })
     }

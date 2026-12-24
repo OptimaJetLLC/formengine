@@ -1,9 +1,9 @@
 import {CommonModule} from '@angular/common'
-import {Component, ElementRef, NgZone, ViewChild} from '@angular/core'
+import {ChangeDetectorRef, Component, ElementRef, NgZone, ViewChild} from '@angular/core'
 import {AngularReactModule} from '@bubblydoo/angular-react'
 import {ltrCssLoader, RsLocalizationWrapper, RsViewWrapper, rSuiteComponents, rtlCssLoader} from '@react-form-builder/components-rsuite'
 import {BiDi, createView, FormViewer, FormViewerProps, IFormData, IFormViewer} from '@react-form-builder/core'
-import type {FormBuilderProps, IFormStorage} from '@react-form-builder/designer'
+import type {FormBuilderProps} from '@react-form-builder/designer'
 import {BuilderView, FormBuilder} from '@react-form-builder/designer'
 import {createElement, ForwardedRef} from 'react'
 import form from './form.json'
@@ -34,14 +34,6 @@ const customization = {
 const formName = 'form'
 const defaultFormSchema = JSON.stringify(form)
 
-export const formStorage: IFormStorage = {
-  getForm: async () => localStorage.getItem(formName) || defaultFormSchema,
-  saveForm: async (_, schema) => localStorage.setItem(formName, schema),
-  getFormNames: () => Promise.resolve([formName]),
-  removeForm: () => Promise.resolve(),
-}
-
-export const loadForm = () => formStorage.getForm('')
 const Builder = (props: FormBuilderProps) => createElement(FormBuilder, props)
 const Viewer = (props: FormViewerProps) => createElement(FormViewer, props)
 
@@ -53,12 +45,12 @@ const Viewer = (props: FormViewerProps) => createElement(FormViewer, props)
   styleUrl: './app.component.css',
 })
 export class AppComponent {
+  private builderFormLoaded = false
   protected readonly Builder = Builder
   protected readonly Viewer = Viewer
   @ViewChild('resultDialog') resultDialog?: ElementRef<HTMLDialogElement>
   title = 'FormEngine with Angular designer'
   formSchema = localStorage.getItem(formName) || defaultFormSchema
-  previewVisible = true
   previewData: Record<string, unknown> = {
     persons: [{name: '', email: ''}],
     checkin: null,
@@ -69,13 +61,23 @@ export class AppComponent {
   builderProps: FormBuilderProps
   viewerProps: FormViewerProps
 
-  constructor(private readonly ngZone: NgZone) {
+  constructor(
+    private readonly ngZone: NgZone,
+    private readonly changeDetector: ChangeDetectorRef
+  ) {
     const viewerRef: ForwardedRef<IFormViewer> = ref => (this.viewerRef = ref)
 
     this.builderProps = {
       view: builderView,
-      getForm: this.loadCurrentForm.bind(this),
-      formStorage,
+      formStorage: {
+        getForm: async () => {
+          this.builderFormLoaded = true
+          return this.formSchema
+        },
+        saveForm: async (_, schema) => localStorage.setItem(formName, schema),
+        getFormNames: () => Promise.resolve([formName]),
+        removeForm: () => Promise.resolve(),
+      },
       validators: customValidators,
       onFormSchemaChange: this.onFormSchemaChange.bind(this),
       customization,
@@ -83,7 +85,7 @@ export class AppComponent {
 
     this.viewerProps = {
       view: viewerView,
-      getForm: this.loadCurrentForm.bind(this),
+      getForm: () => this.formSchema,
       validators: customValidators,
       initialData: this.previewData,
       onFormDataChange: this.onPreviewDataChange.bind(this),
@@ -100,6 +102,7 @@ export class AppComponent {
         } else {
           this.dialogMessage = 'Thank you! Your request will be processed!'
         }
+        this.changeDetector.markForCheck()
         this.openDialog()
       })
     }
@@ -123,30 +126,24 @@ export class AppComponent {
     this.resultDialog?.nativeElement.close()
   }
 
-  private async loadCurrentForm(): Promise<string> {
-    return this.formSchema
-  }
-
   private onPreviewDataChange(formData: IFormData): void {
     const {data, errors} = formData
     this.ngZone.run(() => {
       this.previewData = data
-      this.previewErrors = errors as Record<string, unknown>
+      this.previewErrors = errors
+      this.changeDetector.markForCheck()
     })
   }
 
-  private onFormSchemaChange(nextSchema: unknown): void {
-    const normalizedSchema = this.normalizeSchema(nextSchema)
+  private onFormSchemaChange(nextSchema: string): void {
+    // Designer emits its empty canvas before requesting the stored form.
+    if (!this.builderFormLoaded || nextSchema === this.formSchema) return
 
     this.ngZone.run(() => {
-      this.formSchema = normalizedSchema
-      localStorage.setItem(formName, normalizedSchema)
-      this.viewerProps = {
-        ...this.viewerProps,
-        // Freeze the schema snapshot to avoid races with async persistence.
-        getForm: async () => normalizedSchema,
-      }
-      this.refreshPreview()
+      this.formSchema = nextSchema
+      localStorage.setItem(formName, nextSchema)
+      this.viewerProps = {...this.viewerProps, getForm: () => nextSchema, initialData: this.previewData}
+      this.changeDetector.markForCheck()
     })
   }
 
@@ -177,28 +174,6 @@ export class AppComponent {
 
     if (!dialog.open) {
       dialog.showModal()
-    }
-  }
-
-  private refreshPreview(): void {
-    // Force destroy/create of the preview viewer on the next macrotask.
-    this.previewVisible = false
-    setTimeout(() => {
-      this.ngZone.run(() => {
-        this.previewVisible = true
-      })
-    }, 0)
-  }
-
-  private normalizeSchema(schema: unknown): string {
-    if (typeof schema === 'string') {
-      return schema
-    }
-
-    try {
-      return JSON.stringify(schema)
-    } catch {
-      return defaultFormSchema
     }
   }
 }

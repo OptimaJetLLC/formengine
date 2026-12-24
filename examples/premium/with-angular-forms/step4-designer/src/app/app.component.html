@@ -6,7 +6,7 @@
 
   <div class="section preview">
     <h2>Synced Form App</h2>
-    <div *ngIf="previewVisible" class="preview-viewer">
+    <div class="preview-viewer">
       <react-wrapper [component]="Viewer" [props]="viewerProps"/>
     </div>
     <button type="button" (click)="onSubmitPreview()">Book</button>
