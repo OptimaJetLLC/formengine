@@ -4,6 +4,12 @@ All notable changes to FormEngine are documented here. For full, detailed releas
 
 - Latest release notes: https://formengine.io/documentation/release-notes
 
+## 12.4.0 - December 25, 2026
+
+Find custom CSS in Designer, keep Angular previews in sync, and get dependency security updates.
+
+[Full release notes for 12.4.0](https://formengine.io/documentation/release-notes/12.4.0)
+
 ## 12.3.0 - December 7, 2026
 
 Render RSuite Tab content under strict CSP, define custom slot condition resolvers, and apply dependency security updates.
