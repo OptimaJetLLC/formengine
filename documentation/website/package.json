@@ -43,7 +43,7 @@
     "react-live": "^5.0.1",
     "react-vega": "^8.0.0",
     "rsuite": "^5.83.4",
-    "vega": "^6.4.2",
+    "vega": "^6.4.3",
     "vega-embed": "^7.4.1",
     "vega-lite": "^6.5.0"
   },

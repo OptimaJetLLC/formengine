@@ -18,7 +18,7 @@
     "@playwright/test": "1.65.2",
     "cross-spawn": "^7.1.2",
     "ctrf-cli": "^0.6.0",
-    "monocart-reporter": "^2.15.1",
+    "monocart-reporter": "^2.15.2",
     "playwright-ctrf-json-reporter": "^0.4.0"
   },
   "license": "https://formengine.io/eula/"
