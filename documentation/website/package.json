@@ -19,10 +19,10 @@
     "compress-image": "node scripts/compress-images.ts"
   },
   "dependencies": {
-    "@docsearch/core": "^5.2.0",
-    "@docsearch/css": "^5.2.0",
-    "@docsearch/docusaurus-adapter": "^5.2.0",
-    "@docsearch/react": "^5.2.0",
+    "@docsearch/core": "^5.3.0",
+    "@docsearch/css": "^5.3.0",
+    "@docsearch/docusaurus-adapter": "^5.3.0",
+    "@docsearch/react": "^5.3.0",
     "@docusaurus/core": "^3.10.2",
     "@docusaurus/faster": "^3.10.2",
     "@docusaurus/preset-classic": "^3.10.2",
@@ -44,7 +44,7 @@
     "react-vega": "^8.0.0",
     "rsuite": "^5.83.4",
     "vega": "^6.4.3",
-    "vega-embed": "^7.4.1",
+    "vega-embed": "^7.5.0",
     "vega-lite": "^6.5.0"
   },
   "devDependencies": {
