@@ -29,7 +29,7 @@
     "serve": "serve dist"
   },
   "dependencies": {
-    "@mantine/core": "^8.3.9",
+    "@mantine/core": "^8.3.18",
     "survey-core": "^2.4.1",
     "survey-react-ui": "^2.4.1"
   }
