@@ -3,7 +3,12 @@ updates:
   - package-ecosystem: npm
     directories:
       - /
-      - /examples/**
+      # Keep the Remix v2 example in its own update block below.
+      - /examples/community/**
+      - /examples/premium/formengine
+      - /examples/premium/with-angular-forms/**
+      - /examples/premium/with-formik
+      - /examples/premium/with-nextjs/**
     schedule:
       interval: weekly
       day: monday
@@ -12,6 +17,68 @@ updates:
       semver-minor-days: 14
       semver-major-days: 30
     ignore:
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        versions: ["<19.0.0"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        versions: ["<19.0.0"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-is"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "date-fns"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@mantine/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "rsuite"
+        update-types: ["version-update:semver-major"]
+      # RJSF v6 (@rjsf/core) defaults to Bootstrap 3 class names; majors are not drop-in.
+      - dependency-name: "bootstrap"
+        update-types: ["version-update:semver-major"]
+    groups:
+      patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - patch
+      minor:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+      major:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - major
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+
+  - package-ecosystem: npm
+    directory: /examples/premium/with-remix/with-remix-v2
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      semver-patch-days: 7
+      semver-minor-days: 14
+      semver-major-days: 30
+    ignore:
+      # @remix-run/dev 2.17.5 supports Vite ^5.1.0 or ^6.0.0.
+      - dependency-name: "vite"
+        versions: [">=7.0.0"]
       - dependency-name: "react"
         update-types: ["version-update:semver-major"]
       - dependency-name: "react"
