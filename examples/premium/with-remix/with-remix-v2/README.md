@@ -4,6 +4,8 @@ This code corresponds to Remix [integration example](https://formengine.io/docum
 
 ## How to run
 
+Use Node.js 22.18 or later on the 22.x line, or Node.js 24 and above.
+
 ```shell
 git clone git@github.com:OptimaJetLLC/formengine.git
 cd formengine/examples/premium/with-remix/with-remix-v2

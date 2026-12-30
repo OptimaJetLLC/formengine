@@ -1,13 +1,12 @@
-import {lazy, useEffect, useState} from 'react'
+import {lazy} from 'react'
+import {ClientOnly} from '~/components/client-only'
 
 const ViewerClient = lazy(() => import('~/components/viewer.client.js'))
 
 export default function Viewer_index() {
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  return mounted ? <ViewerClient /> : null
+  return (
+    <ClientOnly>
+      <ViewerClient />
+    </ClientOnly>
+  )
 }
