@@ -10,24 +10,24 @@ interface UseToggle {
 }
 
 export const useToggle = (): UseToggle => {
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   const toggle = useCallback(() => {
-    setOpen(isOpen => !isOpen)
+    setIsOpen(isOpen => !isOpen)
   }, [])
 
-  const close = useCallback(() => setOpen(false), [])
-  const open = useCallback(() => setOpen(true), [])
+  const close = useCallback(() => setIsOpen(false), [])
+  const open = useCallback(() => setIsOpen(true), [])
 
   return useMemo(
     () => ({
       isOpen,
       toggle,
-      setOpen,
+      setOpen: setIsOpen,
       close,
       open,
     }),
-    [isOpen, toggle, setOpen, close, open]
+    [isOpen, toggle, close, open]
   )
 }
 
@@ -40,10 +40,10 @@ interface MessageContext {
 }
 
 const MessageContext = createContext<MessageContext>({
-  open: (_: string) => {},
+  open: () => {},
   close: () => {},
   isOpen: false,
-  setOpen: (_: boolean) => {},
+  setOpen: () => {},
   message: '',
 })
 
@@ -84,7 +84,7 @@ export const Message = ({open: propsOpen = false}: {open?: boolean}) => {
 
   return (
     <dialog className={styles.dialog} open={isOpen}>
-      <p dangerouslySetInnerHTML={{__html: message}} />
+      <p className="whitespace-pre-line">{message}</p>
       <form method="dialog">
         <button onClick={close}>OK</button>
       </form>

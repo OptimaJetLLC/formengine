@@ -55,7 +55,7 @@ const ViewerInner = () => {
               acc.push([k, v].join(' - '))
               return acc
             }, [])
-            .join('<br/>')
+            .join('\n')
           open(message)
         }
       }),

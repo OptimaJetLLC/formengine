@@ -5,6 +5,7 @@ sidebar_label: Usage with Remix
 sidebar_position: 32
 slug: /usage-with-remix
 title: FormEngine with Remix - Integration Guide
+tags: [Remix, React]
 ---
 
 # FormEngine with Remix - Integration Guide
@@ -40,22 +41,34 @@ var x = 42; // deleted line of code
 
 ## The setup
 
-Currently, FormEngine does not support Server-Side Rendering (SSR). To disable SSR at the component level, place FormEngine-related
-components in a `.client.tsx` file. Additionally, implement some form of dynamic loading. For example, you can use the following pattern:
+Keep FormEngine components in `.client.tsx` files so Remix excludes them from the server bundle.
+Render them inside a shared `ClientOnly` component. It returns `null` on the server and during hydration, then renders the lazy component
+in the browser.
 
-```tsx title='viewer._index.tsx'
-import {lazy, useEffect, useState} from 'react'
+```tsx title='app/components/client-only.tsx'
+import {type ReactNode, Suspense, useSyncExternalStore} from 'react'
 
-const ViewerClient = lazy(() => import('~/components/viewer.client.js'));
+const subscribe = () => () => {}
+
+export function ClientOnly({children}: {children: ReactNode}) {
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
+
+  return hydrated ? <Suspense fallback={null}>{children}</Suspense> : null
+}
+```
+
+```tsx title='app/routes/viewer._index.tsx'
+import {lazy} from 'react'
+import {ClientOnly} from '~/components/client-only'
+
+const ViewerClient = lazy(() => import('~/components/viewer.client.js'))
 
 export default function Viewer_index() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  return mounted ? <ViewerClient/> : null;
+  return (
+    <ClientOnly>
+      <ViewerClient />
+    </ClientOnly>
+  )
 }
 ```
 
