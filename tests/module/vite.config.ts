@@ -14,6 +14,7 @@ const jsdomTests = [
   './tests/insert-order.spec.tsx',
   './tests/preset-insert-order.spec.tsx',
   './tests/toolbar-typography-css.spec.ts',
+  './tests/use-code-editor-save-hotkey.spec.tsx',
 ]
 
 export default defineConfig(env => {
